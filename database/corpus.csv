@@ -1,4 +1,4 @@
-"message_text","label","source_note","collected_by","added_at"
+"text","label","source_note","collected_by","added_at"
 "Dear customer, your SIM will be blocked within 24 hours. Dial *123# and enter your PIN to revalidate.","scam","placeholder, SIM blocking pattern","","2026-11-18 11:00:00"
 "Congratulations! You have won GHS 5000 in the MTN promo. Click here to claim your prize: bit.ly/mtnwin","scam","placeholder, prize framing","","2026-11-18 11:00:00"
 "I mistakenly sent GHS 500 to your number. Please send it back, I am stranded.","scam","placeholder, reversal","","2026-11-18 11:00:00"
