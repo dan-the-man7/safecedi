@@ -52,7 +52,25 @@ require APP_ROOT . '/templates/header.php';
 <?php else: ?>
   <div class="card">
     <p class="score"><?= e((string) (int) ($result['score'] ?? 0)) ?></p>
-    <?php if (!empty($result['band'])): ?><p><strong><?= e($result['band']) ?></strong></p><?php endif; ?>
+    <?php
+$band = trim((string) ($result['band'] ?? ''));
+
+$bandClass = match (strtolower($band)) {
+    'looks safe' => 'safe',
+    'unclear' => 'unclear',
+    'suspicious' => 'suspicious',
+    'dangerous' => 'dangerous',
+    default => null,
+};
+?>
+
+<?php if ($band !== '' && $bandClass !== null): ?>
+    <p>
+        <span class="risk-band risk-band--<?= e($bandClass) ?>">
+            <?= e($band) ?>
+        </span>
+    </p>
+<?php endif; ?>
     <?php $signals = $result['signals'] ?? []; ?>
     <?php if ($signals): ?>
       <h2>Why</h2>
