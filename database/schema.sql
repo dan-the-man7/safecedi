@@ -60,6 +60,10 @@ CREATE TABLE IF NOT EXISTS submissions (
     -- Required by the build plan. The scam wall orders by this and the trend
     -- queries filter on it, so without the index both table-scan.
     KEY idx_submissions_submitted_at (submitted_at),
+    -- Rate limiting asks "how many submissions from this address in the last
+    -- N minutes". Both columns in one index so that question is answered
+    -- from the index alone.
+    KEY idx_submissions_ip_time (ip_hash, submitted_at),
     CONSTRAINT fk_submissions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE
     SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
@@ -115,7 +119,13 @@ CREATE TABLE IF NOT EXISTS rules (
     -- what appears in the test plan and the rule-health dashboard.
     rule_code VARCHAR(32) NOT NULL,
     family ENUM('language', 'sender', 'link', 'reputation') NOT NULL,
-    pattern VARCHAR(255) NOT NULL,
+    -- 1000 because M3's longest pattern in engine/Rules.php is 316
+    -- characters and 255 would have truncated it on insert.
+    pattern VARCHAR(1000) NOT NULL,
+    -- A match is discarded when this also matches. It is how a rule is
+    -- stopped from firing on a known legitimate phrasing without having to
+    -- make the main pattern unreadable.
+    exclude_pattern VARCHAR(1000) NULL,
     -- 'flag' means the engine decides it in code (allowlist hit, Safe Browsing
     -- result) rather than by matching the pattern against text.
     pattern_type ENUM('keyword', 'regex', 'flag') NOT NULL,
@@ -162,6 +172,10 @@ CREATE TABLE IF NOT EXISTS verdict_signals (
     -- verdict still explains itself after a weight is retuned.
     weight_contributed DECIMAL(5, 2) NOT NULL,
     matched_text VARCHAR(255) NULL,
+    -- Where the match sits in the original message, so M4's evidence panel
+    -- can highlight it in place rather than quoting it separately.
+    match_start INT UNSIGNED NULL,
+    match_length INT UNSIGNED NULL,
     PRIMARY KEY (id),
     -- The dashboard counts fires per rule, so this index carries that query.
     KEY idx_verdict_signals_rule (rule_id),
@@ -177,11 +191,22 @@ CREATE TABLE IF NOT EXISTS reports (
     report_type ENUM('number', 'host') NOT NULL,
     reported_value VARCHAR(255) NOT NULL,
     note VARCHAR(255) NULL,
+    -- A report counts towards the crowd signal only once a moderator has
+    -- approved it, so a single malicious reporter cannot move a score.
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by INT UNSIGNED NULL,
+    reviewed_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     -- The engine asks "is this number already reported" on every submission.
     KEY idx_reports_value (reported_value(191)),
+    -- The moderation queue lists pending reports oldest first.
+    KEY idx_reports_status (status, created_at),
     CONSTRAINT fk_reports_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE
+    SET NULL,
+        -- The moderator who ruled on it. SET NULL so removing a moderator does
+        -- not erase the fact that the report was reviewed.
+        CONSTRAINT fk_reports_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE
     SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- Corroboration, which is what reporter trust is derived from.
