@@ -60,3 +60,27 @@ function post_raw(string $key): string
     $value = $_POST[$key] ?? '';
     return is_string($value) ? $value : '';
 }
+
+/**
+ * The visitor's IP address as a keyed hash, for submissions.ip_hash.
+ *
+ * The address itself is never stored. A plain SHA-256 of an IPv4 address
+ * can be reversed by hashing all 4 billion addresses, so the hash is keyed
+ * with IP_HASH_SECRET from .env, which never leaves the server.
+ *
+ * Only REMOTE_ADDR is used. X-Forwarded-For is set by the client and would
+ * let anyone pick their own hash and dodge rate limiting.
+ *
+ * Without a secret this returns '' and logs a warning: the check is still
+ * saved, but submissions from one person can't be grouped.
+ */
+function client_ip_hash(): string
+{
+    $secret = config('IP_HASH_SECRET');
+    if ($secret === null) {
+        app_log('warning', 'IP_HASH_SECRET is not set; ip_hash left empty');
+        return '';
+    }
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    return $ip === '' ? '' : hash_hmac('sha256', $ip, $secret);
+}
