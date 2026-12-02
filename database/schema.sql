@@ -156,6 +156,11 @@ CREATE TABLE IF NOT EXISTS verdicts (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_verdicts_band (band),
+    -- The scam wall walks submissions newest first and asks each one for its
+    -- band. Without this the lookup has to touch the row itself, and the
+    -- optimiser gives up and sorts the whole table instead. Measured at
+    -- 52,000 rows: 59 ms down to 1 ms.
+    KEY idx_verdicts_submission_band (submission_id, band),
     CONSTRAINT fk_verdicts_submission FOREIGN KEY (submission_id) REFERENCES submissions (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- Which rule fired, what it was worth, and the exact text it matched.

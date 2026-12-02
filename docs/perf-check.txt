@@ -1,0 +1,16 @@
+stage	submissions	verdicts	signals
+rows now loaded	2000	2000	4000
+plan
+--- 1. scam wall list ---
+id	select_type	table	type	possible_keys	key	key_len	ref	rows	Extra
+1	SIMPLE	s	index	NULL	idx_submissions_submitted_at	5	NULL	20	NULL
+1	SIMPLE	v	ref	idx_verdicts_band,idx_verdicts_submission_band	idx_verdicts_submission_band	4	safecedi_perf.s.id	1	Using index condition
+plan
+--- 2. scam wall count ---
+id	select_type	table	type	possible_keys	key	key_len	ref	rows	Extra
+1	SIMPLE	v	range	idx_verdicts_band	idx_verdicts_band	1	NULL	1000	Using where; Using index
+plan
+--- 3. reporter trust ---
+id	select_type	table	type	possible_keys	key	key_len	ref	rows	Extra
+1	SIMPLE	v	ALL	uq_report_votes_one_each,fk_report_votes_user	NULL	NULL	NULL	1	Using where
+1	SIMPLE	r	eq_ref	PRIMARY,fk_reports_user	PRIMARY	4	safecedi_perf.v.report_id	1	Using where
