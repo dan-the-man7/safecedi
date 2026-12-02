@@ -38,7 +38,10 @@ if ($handle === false) {
 // First line is the header. fgetcsv gives the columns in file order, so the
 // header is read into a map and the columns are reached by name. That way
 // adding a column to the corpus does not shift everything along by one.
-$header  = fgetcsv($handle);
+// The last argument is the escape character. PHP 8.4 refuses to assume one,
+// and an empty string turns escaping off, which is what a CSV written by a
+// spreadsheet expects.
+$header  = fgetcsv($handle, 0, ',', '"', '');
 $columns = array_flip($header);
 
 if (!isset($columns['label'], $columns['text'])) {
@@ -46,7 +49,7 @@ if (!isset($columns['label'], $columns['text'])) {
 }
 
 $rows = [];
-while (($line = fgetcsv($handle)) !== false) {
+while (($line = fgetcsv($handle, 0, ',', '"', '')) !== false) {
     if (count($line) < 2) {
         continue;
     }
@@ -126,21 +129,43 @@ echo "Saved $saved checks, skipped $skipped.\n";
 
   They are anonymous, which the schema allows, so the demo seed does not
   have to create fake accounts to make a screen look busy.
+
+  Nothing here can belong to a real person. The hosts sit under .example and
+  .test, which are reserved and can never be registered. The numbers use the
+  021 prefix, which Ghana has not allocated to any mobile network, so they
+  look like numbers without being anyone's. A demo must not put a real
+  stranger on a public most-reported list.
 */
 $reports = [
-    ['number', '0245000111', 'Kept sending the same MoMo reversal story'],
-    ['number', '0245000111', 'Same number, different wording'],
-    ['number', '0552000333', 'Said they were from the network and asked for my PIN'],
-    ['host',   'momo-verify.tk', 'Page copied the MTN login screen'],
-    ['host',   'momo-verify.tk', 'Still up, still asking for a PIN'],
-    ['host',   'bit.ly', 'Link hid where it was really going'],
+    ['number', '0219000111', 'Kept sending the same MoMo reversal story'],
+    ['number', '0219000111', 'Same number, different wording'],
+    ['number', '0219000333', 'Said they were from the network and asked for my PIN'],
+    ['host',   'momo-verify.example', 'Page copied a network login screen'],
+    ['host',   'momo-verify.example', 'Still up, still asking for a PIN'],
+    ['host',   'short-link.test', 'Link hid where it was really going'],
 ];
 
+$reportIds = [];
 foreach ($reports as $report) {
-    add_report($report[0], $report[1], $report[2]);
+    $reportIds[] = add_report($report[0], $report[1], $report[2]);
 }
 
-echo "Added " . count($reports) . " reports.\n";
+/*
+  Approve all but the last one.
+
+  most_reported() only counts approved reports, so without this the demo
+  wall would show an empty table. The approval is written straight to the
+  row rather than through review_report(), because there is no moderator
+  here and inventing an account just to sign a demo row would be a lie in
+  the audit trail. Leaving one pending gives the moderation queue something
+  to show.
+*/
+$approved = array_slice($reportIds, 0, -1);
+foreach ($approved as $reportId) {
+    db_run("UPDATE reports SET status = 'approved' WHERE id = ?", [$reportId]);
+}
+
+echo "Added " . count($reports) . " reports, " . count($approved) . " approved.\n";
 
 
 /*

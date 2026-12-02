@@ -113,7 +113,10 @@ function save_check(
                 $submissionId,
                 (float) ($result['score'] ?? 0),
                 band_to_column($result['band'] ?? null),
-                config('ENGINE_VERSION', 'phase2-dev'),
+                // The engine names its own version. Reading it from config
+                // would let the two drift, and then a stored verdict would
+                // claim to come from an engine that never scored it.
+                \SafeCedi\Engine::VERSION,
             ]
         );
 
@@ -431,9 +434,10 @@ function rule_health(): array
 /**
  * Hosts and numbers reported most often in the last week.
  *
- * Rejected reports are left out, because a moderator has already said they
- * were not real, and counting them would let anyone push a number up the
- * table just by reporting it.
+ * Only approved reports count. A pending one has not been looked at by
+ * anyone yet, so counting it would let a single person push a number to the
+ * top of a public list just by reporting it over and over. The moderator is
+ * the thing standing between a grudge and someone's number on a wall.
  */
 function most_reported(int $days = 7, int $limit = 20): array
 {
@@ -446,7 +450,7 @@ function most_reported(int $days = 7, int $limit = 20): array
                 MAX(created_at) AS last_reported
            FROM reports
           WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
-            AND status <> 'rejected'
+            AND status = 'approved'
           GROUP BY report_type, reported_value
           ORDER BY reports DESC, last_reported DESC
           LIMIT $limit",
