@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace SafeCedi;
 
+require_once __DIR__ . '/url_extractor.php';
+require_once __DIR__ . '/link_rules.php';
+
 /**
  * The rule engine.
  *
@@ -15,24 +18,32 @@ namespace SafeCedi;
  *     'score'          => int 0..100,
  *     'raw_score'      => int (sum of weights before the cap),
  *     'signals'        => [ ['code','category','weight','snippet','start','length'], ... ],
+ *     'urls'           => [ ['raw','url','normalised','host',...], ... ],
  *     'engine_version' => string,
  *   ]
  *
  * 'start' and 'length' are CHARACTER offsets into the (truncated) original
  * text, so M4 can highlight the matched snippet inline.
  *
- * Each rule fires at most once, so repeating "urgent urgent urgent" cannot
- * inflate the score.
+ * Each rule/heuristic fires at most once per message, so repeating a trigger
+ * or pasting the same risky link twice cannot inflate the score.
  */
 final class Engine
 {
-    public const VERSION = '0.1.0-phase1';
+    public const VERSION = '0.2.0-phase2';
     public const MAX_INPUT_CHARS = 5000;   // bounds regex work on hostile input
     public const MAX_SCORE = 100;
 
-    /** @param array<int,array<string,mixed>> $rules */
-    public static function evaluate(string $text, array $rules): array
-    {
+    /**
+     * @param array<int,array<string,mixed>> $rules
+     * @param array<string,array<string,mixed>> $linkCatalog
+     */
+    public static function evaluate(
+        string $text,
+        array $rules,
+        bool $includeLinkAnalysis = true,
+        array $linkCatalog = LinkRules::CATALOG
+    ): array {
         // Scrub invalid UTF-8 so the /u regexes never silently fail.
         if (!mb_check_encoding($text, 'UTF-8')) {
             $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
@@ -40,24 +51,50 @@ final class Engine
         $text = mb_substr($text, 0, self::MAX_INPUT_CHARS, 'UTF-8');
 
         $signals = [];
+        $seenCodes = [];
+        $disabledCodes = [];
         $raw = 0;
 
         foreach ($rules as $rule) {
+            $code = (string) ($rule['code'] ?? '');
             if (empty($rule['active'])) {
+                if ($code !== '') {
+                    $disabledCodes[$code] = true;
+                }
                 continue;
             }
             $hit = self::applyRule($text, $rule);
-            if ($hit === null) {
+            if ($hit === null || isset($seenCodes[$hit['code']])) {
                 continue;
             }
+            $seenCodes[$hit['code']] = true;
             $signals[] = $hit;
             $raw += $hit['weight'];
         }
 
+        $urls = [];
+        if ($includeLinkAnalysis) {
+            $extracted = UrlExtractor::extract($text);
+            foreach ($extracted as $link) {
+                $link['normalised'] = $link['url']; // matches M2's save_check() expectation
+                $urls[] = $link;
+                foreach (LinkRules::analyse($link, $linkCatalog) as $sig) {
+                    $code = $sig['code'];
+                    if (isset($disabledCodes[$code]) || isset($seenCodes[$code])) {
+                        continue;
+                    }
+                    $seenCodes[$code] = true;
+                    $signals[] = $sig;
+                    $raw += $sig['weight'];
+                }
+            }
+        }
+
         return [
-            'score' => min(self::MAX_SCORE, $raw),
-            'raw_score' => $raw,
-            'signals' => $signals,
+            'score'          => max(0, min(self::MAX_SCORE, $raw)),
+            'raw_score'      => $raw,
+            'signals'        => $signals,
+            'urls'           => $urls,
             'engine_version' => self::VERSION,
         ];
     }
@@ -87,12 +124,12 @@ final class Engine
             }
 
             return [
-                'code' => (string) $rule['code'],
+                'code'     => (string) $rule['code'],
                 'category' => (string) $rule['category'],
-                'weight' => (int) $rule['weight'],
-                'snippet' => $snippet,
-                'start' => mb_strlen(substr($text, 0, $byteOffset), 'UTF-8'),
-                'length' => mb_strlen($snippet, 'UTF-8'),
+                'weight'   => (int) $rule['weight'],
+                'snippet'  => $snippet,
+                'start'    => mb_strlen(substr($text, 0, $byteOffset), 'UTF-8'),
+                'length'   => mb_strlen($snippet, 'UTF-8'),
             ];
         }
 

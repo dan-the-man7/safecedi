@@ -10,8 +10,8 @@ declare(strict_types=1);
 // The 'test' rows give the README's precision/recall, so they must stay unseen
 // while you tune. Use --split=test ONCE, at the end, for the final number.
 
-require __DIR__ . '/../engine/Rules.php';
-require __DIR__ . '/../engine/Engine.php';
+require __DIR__ . '/../engine/rules.php';
+require __DIR__ . '/../engine/engine.php';
 
 use SafeCedi\Engine;
 use SafeCedi\Rules;

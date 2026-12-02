@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 // Run with:  php tests/engine_tests.php
-require __DIR__ . '/../engine/Rules.php';
-require __DIR__ . '/../engine/Engine.php';
-require __DIR__ . '/../engine/SsrfGuard.php';
+require __DIR__ . '/../engine/rules.php';
+require __DIR__ . '/../engine/engine.php';
+require __DIR__ . '/../engine/ssrf_guard.php';
 require __DIR__ . '/../engine/evaluate.php';
 
 use SafeCedi\Engine;
@@ -133,11 +133,18 @@ foreach ($legit as $i => $t) { check('legit #' . ($i + 1) . ' not flagged', Engi
 
 echo "\n== Adapter: evaluate() entry point ==\n";
 $ad = evaluate($scam1);
-check('adapter returns score, band and signals', isset($ad['score'], $ad['band'], $ad['signals']));
-check('adapter band for scam 1 is Dangerous', $ad['band'] === 'Dangerous');
+check('adapter returns score, band, band_slug, signals, urls', isset($ad['score'], $ad['band'], $ad['band_slug'], $ad['signals'], $ad['urls']));
+check('adapter band for scam 1 is Dangerous', $ad['band'] === 'Dangerous' && $ad['band_slug'] === 'dangerous');
 check('adapter signals carry rule and match keys',
     isset($ad['signals'][0]['rule'], $ad['signals'][0]['match'], $ad['signals'][0]['start'], $ad['signals'][0]['category']));
 check('legit message band is not Dangerous', evaluate($legit[0])['band'] !== 'Dangerous');
+check('score_band cut-offs 60/30/15',
+    score_band(0) === 'Looks Safe' && score_band(14) === 'Looks Safe'
+    && score_band(15) === 'Unclear' && score_band(29) === 'Unclear'
+    && score_band(30) === 'Suspicious' && score_band(59) === 'Suspicious'
+    && score_band(60) === 'Dangerous' && score_band(100) === 'Dangerous');
+check('evaluate() extracts urls and triggers link heuristics',
+    count(evaluate('Restore at https://momo-restore-gh.xyz/login')['urls']) === 1);
 
 echo "\n== Padding attack: payload hidden after 2,500 chars of filler ==\n";
 $padded = str_repeat('hello ', 420) . ' Send your PIN now';

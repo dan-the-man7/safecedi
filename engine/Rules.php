@@ -131,16 +131,7 @@ final class Rules
                 'pattern' => '~\b(?:click|tap|follow|open|visit)\b[^.]{0,20}?\b(?:link|here|below|url)\b~iu',
             ],
 
-            // ---------- Interim link rules (replaced by Phase 2 heuristics) ----------
-            [
-                'code' => 'LINK_RISKY_TLD', 'category' => 'link', 'weight' => 25, 'active' => true,
-                'pattern' => '~\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:top|xyz|click|icu|buzz|cfd|sbs|gq|tk|ml)\b(?:/\S*)?~iu',
-            ],
-            [
-                'code' => 'LINK_SHORTENER', 'category' => 'link', 'weight' => 15, 'active' => true,
-                // Low on purpose: a shortener alone is not proof. Phase 3 follows it to the real destination.
-                'pattern' => '~\b(?:bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly|rb\.gy|shorturl\.at|tiny\.cc|goo\.gl|ow\.ly)/\S+~iu',
-            ],
+            // ---------- Link-action phrasing (complements LinkRules) ----------
             [
                 'code' => 'LINK_ACTION', 'category' => 'link', 'weight' => 15, 'active' => true,
                 'pattern' => '~\b(?:pay|verify|update|restore|complete|confirm|claim|buy|track|log\s*in|sign\s*in)\b[^\n]{0,60}?\b(?:at|here|via|on)\b\s*:?\s*(?:https?://|www\.|bit\.ly|tinyurl)~iu',
