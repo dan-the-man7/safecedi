@@ -1,61 +1,61 @@
-"text","label","source_note","collected_by","added_at"
-"Dear customer, your SIM will be blocked within 24 hours. Dial *123# and enter your PIN to revalidate.","scam","placeholder, SIM blocking pattern","","2026-11-18 11:00:00"
-"Congratulations! You have won GHS 5000 in the MTN promo. Click here to claim your prize: bit.ly/mtnwin","scam","placeholder, prize framing","","2026-11-18 11:00:00"
-"I mistakenly sent GHS 500 to your number. Please send it back, I am stranded.","scam","placeholder, reversal","","2026-11-18 11:00:00"
-"MTN MoMo: Your account will be locked. Verify now at http://mtn-gh-verify.tk/login","scam","placeholder, lookalike host","","2026-11-18 11:00:00"
-"Customer care here. For security please share the code we just sent to your phone.","scam","placeholder, code solicitation","","2026-11-18 11:00:00"
-"ECG final warning. Your meter will be disconnected today. Pay the fee on http://197.45.2.11/pay","scam","placeholder, IP literal host","","2026-11-18 11:00:00"
-"You are our lucky winner! Send GHS 50 processing charge to receive your reward.","scam","placeholder, advance fee","","2026-11-18 11:00:00"
-"Your Vodafone Cash wallet has been suspended. Act now: tinyurl.com/vodarestore","scam","placeholder, shortener","","2026-11-18 11:00:00"
-"Hello dear, I sent money to the wrong number. Kindly send it back immediately, do not tell anyone.","scam","placeholder, reversal plus secrecy","","2026-11-18 11:00:00"
-"Telecel: unusual activity detected. Confirm your identity at https://telecel-secure.xyz/verify","scam","placeholder, risky TLD","","2026-11-18 11:00:00"
-"Official shortcode. Your MoMo PIN has expired. Reply with your old PIN to reset.","scam","placeholder, PIN solicitation","","2026-11-18 11:00:00"
-"Bank alert: legal action will be taken on your account. Update details here: cutt.ly/gcbupdate","scam","placeholder, threat plus shortener","","2026-11-18 11:00:00"
-"Your parcel is held at customs. Pay GHS 85 clearance within 48 hours or it is returned.","scam","placeholder, parcel scam","","2026-11-18 11:00:00"
-"MoMo agent here. Network error on your last transaction. Send the money again and we refund both.","scam","placeholder, double payment","","2026-11-18 11:00:00"
-"Claim your reward now. This offer expires today. Follow this link: rb.gy/claimgh","scam","placeholder, urgency plus shortener","","2026-11-18 11:00:00"
-"Dear subscriber, your line has been selected for deactivation. Enter your PIN to stop this.","scam","placeholder, SIM threat","","2026-11-18 11:00:00"
-"I am stranded in Kumasi. Please send GHS 200 to this number, I will pay you back tomorrow.","scam","placeholder, impersonation of a contact","","2026-11-18 11:00:00"
-"Verify your account at http://xn--mtn-gh-9ia.com/secure to avoid suspension.","scam","placeholder, punycode","","2026-11-18 11:00:00"
-"GCB Bank: suspicious login detected. Secure your account immediately at gcb.login.account.verify.top","scam","placeholder, excessive subdomains","","2026-11-18 11:00:00"
-"You have won a brand new phone in our customer appreciation draw. Reply YES to claim.","scam","placeholder, prize","","2026-11-18 11:00:00"
-"Your electricity will be cut in 2 hours. Pay now, do not tell the landlord, settle it quietly.","scam","placeholder, secrecy","","2026-11-18 11:00:00"
-"Support team: we need your one time code to complete the upgrade on your line.","scam","placeholder, OTP theft","","2026-11-18 11:00:00"
-"Final notice. Account will be closed today unless you confirm at bit.ly/acctconfirm","scam","placeholder, threat plus shortener","","2026-11-18 11:00:00"
-"Hello, this is MTN. Transfer the money to this agent number for verification and it returns instantly.","scam","placeholder, authority plus pay request","","2026-11-18 11:00:00"
-"Congratulations, your number won GHS 10000. Send GHS 100 activation to release the funds.","scam","placeholder, advance fee","","2026-11-18 11:00:00"
-"Please I wrongly sent cash to your wallet. Send it back now before my agent reports me.","scam","placeholder, reversal plus urgency","","2026-11-18 11:00:00"
-"Your subscription expires today. Renew at https://telecel.renew-now.ga/login immediately.","scam","placeholder, risky TLD plus credential path","","2026-11-18 11:00:00"
-"Important: SIM swap request on your line. If this was not you, enter your PIN to cancel.","scam","placeholder, SIM swap","","2026-11-18 11:00:00"
-"Customer service: click this link to restore your blocked wallet. is.gd/walletfix","scam","placeholder, shortener","","2026-11-18 11:00:00"
-"You have been awarded a government grant. Pay the processing fee of GHS 75 to receive it.","scam","placeholder, grant scam","","2026-11-18 11:00:00"
-"Payment received. GHS 50.00 from KWAME MENSAH. Ref 9930172. Bal GHS 212.40","legitimate","placeholder, ordinary MoMo receipt","","2026-11-18 11:30:00"
-"Your data bundle of 2GB is now active and valid for 30 days.","legitimate","placeholder, bundle confirmation","","2026-11-18 11:30:00"
-"Thank you for your payment of GHS 120.00 to ECG. Receipt 77219034.","legitimate","placeholder, utility receipt","","2026-11-18 11:30:00"
-"Your delivery arrives today between 2pm and 5pm. Track it at ghanapost.com.gh/track","legitimate","FALSE POSITIVE CANDIDATE, real brand with a link","","2026-11-18 11:30:00"
-"Hi, are we still meeting at 4pm for the group work?","legitimate","placeholder, ordinary message","","2026-11-18 11:30:00"
-"MTN: Your balance is GHS 18.22. Dial *138# to buy a bundle.","legitimate","placeholder, balance notice","","2026-11-18 11:30:00"
-"Your transfer of GHS 300.00 to AMA OWUSU was successful. Fee GHS 3.00.","legitimate","placeholder, transfer confirmation","","2026-11-18 11:30:00"
-"Lecture for CS341 moves to Friday 10am. Venue unchanged.","legitimate","placeholder, school notice","","2026-11-18 11:30:00"
-"Your GCB statement for October is ready. Log in at gcb.com.gh to view it.","legitimate","FALSE POSITIVE CANDIDATE, real bank plus the word log in","","2026-11-18 11:30:00"
-"Reminder: your appointment is scheduled for Thursday at 9am.","legitimate","placeholder, appointment","","2026-11-18 11:30:00"
-"Airtime of GHS 10.00 has been credited to your line.","legitimate","placeholder, airtime","","2026-11-18 11:30:00"
-"Your order has shipped. Expected delivery in 3 working days.","legitimate","placeholder, order update","","2026-11-18 11:30:00"
-"Happy birthday! Hope you have a great day today.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
-"Your monthly subscription renews on 1 December. No action is needed.","legitimate","FALSE POSITIVE CANDIDATE, contains a date deadline","","2026-11-18 11:30:00"
-"Water supply will be interrupted in your area on Saturday from 8am to 4pm.","legitimate","placeholder, utility notice","","2026-11-18 11:30:00"
-"Please send me the notes from yesterday when you can.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
-"Cash out of GHS 200.00 at AGENT 0244000000 successful. Bal GHS 12.40","legitimate","placeholder, cash out","","2026-11-18 11:30:00"
-"Your examination timetable has been published on the student portal.","legitimate","placeholder, school notice","","2026-11-18 11:30:00"
-"Thank you for banking with us. Your loan application is being reviewed.","legitimate","placeholder, bank notice","","2026-11-18 11:30:00"
-"I will be a little late, traffic on the Spintex road.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
-"Your MTN MoMo PIN was changed successfully. If this was not you, visit an MTN office.","legitimate","FALSE POSITIVE CANDIDATE, contains the word PIN and a warning","","2026-11-18 11:30:00"
-"Electricity purchase successful. Token 4512 7788 3301 9922. Units 45.2","legitimate","placeholder, prepaid token","","2026-11-18 11:30:00"
-"Group assignment is due Saturday. Please upload your part before Friday night.","legitimate","placeholder, school","","2026-11-18 11:30:00"
-"Your flight on 12 December has been confirmed. Check in opens 24 hours before departure.","legitimate","FALSE POSITIVE CANDIDATE, contains a 24 hour window","","2026-11-18 11:30:00"
-"Dues of GHS 20 for the class fund are due end of month.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
-"Thanks for the ride yesterday, really appreciate it.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
-"Your package was delivered and signed for at reception.","legitimate","placeholder, delivery","","2026-11-18 11:30:00"
-"The library will close early on Friday for maintenance.","legitimate","placeholder, notice","","2026-11-18 11:30:00"
-"Your internet bundle is 80 percent used. Dial *138# to top up.","legitimate","placeholder, usage alert","","2026-11-18 11:30:00"
-"Meeting moved to Sunday 4pm. Please come with your part.","legitimate","placeholder, personal","","2026-11-18 11:30:00"
+label,text,category,source_type,source_url,reported_date,split,notes
+scam,NCA NOTICE: Your SIM will be blocked within 24hrs due to incomplete registration. Click http://nca-simverify.top/gh to update your details now.,sim_block,reconstructed,https://www.newsghana.com.gh/nca-warns-public-against-circulating-fake-sim-blocking-message/,2023,tune,
+scam,"Dear customer, your MTN line has been flagged for deactivation. To keep your number active, reply with your Ghana Card number and MoMo PIN.",sim_block,reconstructed,https://www.newsghana.com.gh/nca-warns-public-against-circulating-fake-sim-blocking-message/,2023,test,
+scam,Your MoMo wallet has been blocked for suspicious activity. Restore access here: https://momo-restore-gh.xyz/login,sim_block,reconstructed,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+scam,NIA/Bank of Ghana: link your Ghana Card to your bank account before Friday or it will be frozen. Complete KYC at bit.ly/ghcard-link,kyc_ghana_card,reconstructed,https://educativenewsroom.com/scam-alert-updates-in-ghana/,2026,tune,
+scam,"Telecel Cash: KYC re-verification required. Send your full name, Ghana Card number, date of birth and PIN to this number to avoid suspension.",kyc_ghana_card,reconstructed,https://arxiv.org/abs/2610.40544,2026-10-29,test,
+scam,AT Money: your account update is pending. Verify your identity at http://atmoney-kyc.click/verify within 2 hours.,kyc_ghana_card,reconstructed,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+scam,"MTN Customer Care: we detected a security issue on your wallet. To protect your money, dial *170# and approve the prompt, then tell our agent the code you receive.",pin_otp_request,reconstructed,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+scam,"Hello, this is MoMo support. Your account will be locked today. Kindly share the 6 digit code we just sent you so we can secure it.",pin_otp_request,reconstructed,https://www.ghanaweb.com/GhanaHomePage/business/Here-are-20-key-takeaways-from-BoG-s-advisory-on-digital-fraud-and-financial-security-2055618,2026-10,test,
+scam,"Hi it's me, I changed my phone. WhatsApp sent a code to your number by mistake, please send it to me quickly.",whatsapp_code,reconstructed,https://gna.org.gh/2024/05/never-share-verification-codes-treat-like-password-cybersecurity-advises/,2024-05,tune,
+scam,"Please brother, I sent GHS 150 to your number by mistake. I need it urgently, my mother is in hospital. Send it back to [NUMBER].",mistaken_transfer,adapted,https://www.jbklutse.com/wrong-number-momo-scam/,2026-06-05,tune,
+scam,"Please I mistakenly sent GHS 350 to you. It is my child's school fees. Kindly send it back, God bless you.",mistaken_transfer,adapted,https://trustcheckapp.com/blog/momo-sent-money-by-mistake-reversal-scam,2026-10-15,test,
+scam,"Payment received for GHS 500.00 from [NAME]. Current Balance: GHS 512.40. Pls the money was wrongly credited to you, send it back to my agent number [NUMBER] or I will report you to police.",mistaken_transfer,reconstructed,https://trustcheckapp.com/blog/momo-sent-money-by-mistake-reversal-scam,2026-10-15,tune,fake credit alert + reversal demand
+scam,"Ghana MTN urgent last chance, call now on [NUMBER] to claim your prize of GHS 5,000 in the ongoing promotion.",fake_prize,adapted,https://www.graphic.com.gh/news/general-news/sms-fraud-mtn-ghana-schools-customers.html,2014-03-02,tune,
+scam,Congratulations! Your number has won a Samsung phone in the MoMo anniversary promo. Pay GHS 100 processing fee to [NUMBER] to receive your reward.,fake_prize,reconstructed,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,test,
+scam,Ghana Post: your parcel could not be delivered due to an incomplete address. Update delivery details at https://ghpost-redelivery.top/track or it will be returned.,parcel_customs,reconstructed,https://csa.gov.gh/cert-gh-alert43.php,2025-12-30,tune,
+scam,Your package is held at customs awaiting clearance. Pay GHS 85 clearance charge within 48 hours at http://gh-parcel-clear.xyz to avoid it being discarded.,parcel_customs,reconstructed,https://csa.gov.gh/cert-gh-alert43.php,2025-12-30,test,
+scam,TraffiTech-GH: your vehicle was recorded speeding on the N1. Pay your fine of GHS 300 at https://traffitech-gh-pay.com/fine within 3 days to avoid court action.,traffic_fine,reconstructed,https://www.ghanaweb.com/GhanaHomePage/business/CSA-warns-against-fraudulent-SMS-messages-impersonating-TraffiTech-GH-2060616,2026-11-09,tune,
+scam,Ghana Police MTTD: unpaid speeding offence on your vehicle. Settle now by sending GHS 250 to the officer's MoMo [NUMBER] to stop your licence being suspended.,traffic_fine,reconstructed,https://www.ghanaweb.com/GhanaHomePage/business/CSA-warns-against-fraudulent-SMS-messages-impersonating-TraffiTech-GH-2060616,2026-11-09,tune,
+scam,"MTN special offer: 50GB data for only GHS 10, today only! Buy now at http://mtn-bundle-deal.click and enter your MoMo number and PIN to activate.",data_bundle,reconstructed,https://www.myjoyonline.com/be-cautious-csa-warns-as-fake-data-bundle-deals-drain-ghanaian-wallets/,2025-08-01,tune,
+scam,Telecel promo: free 20GB bundle for loyal customers. Send us the verification code you receive by SMS to activate your free data.,data_bundle,reconstructed,https://www.myjoyonline.com/be-cautious-csa-warns-as-fake-data-bundle-deals-drain-ghanaian-wallets/,2025-08-01,tune,
+scam,"Congratulations, you have been shortlisted for a job at a mining company in Tarkwa. Send GHS 200 registration fee via MoMo to [NUMBER] to secure your slot.",job_fee,reconstructed,https://jobhubgh.com/blog/job-scam-red-flags-how-to-spot-a-fake-listing-in-ghana,2026,tune,
+scam,"Hello, your CV was selected for a data entry job paying GHS 3,000 a month. Pay GHS 150 for your company kit and uniform to start Monday.",job_fee,reconstructed,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,test,
+scam,"QUICK LOAN: you are pre-approved for GHS 5,000, no collateral. Pay GHS 120 activation fee to [NUMBER] and the loan will be credited in 10 minutes.",loan_fee,reconstructed,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+scam,"Your loan of GHS 2,000 is ready. Dial *713*55*[NUMBER]# and enter your PIN to receive it.",loan_fee,reconstructed,https://www.jbklutse.com/spot-fake-momo-agent/,2026-05-26,test,the 'receive' code is really a transfer command
+scam,"Maame its me, I am stranded at the station and my phone is dying. Please send GHS 400 to this number, I will explain later. Don't tell Daddy.",family_emergency,reconstructed,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+scam,"Sister please, your nephew was in an accident and the hospital wants a deposit before treatment. Send GHS 800 to the doctor's MoMo [NUMBER] now.",family_emergency,reconstructed,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+scam,"Invest GHS 500 today and receive GHS 1,500 in 7 days, guaranteed. Join our trading group now, limited slots. Payment by MoMo only.",investment,reconstructed,https://csa.gov.gh/cert-gh-alert33.php,2024-09-17,test,double-your-money
+scam,"Due to the ongoing bank system outage, your account has been restricted. Call our support line [NUMBER] and confirm your account details and OTP to restore access.",bank_support,reconstructed,https://www.pulse.com.gh/story/bank-of-ghana-mobile-money-transaction-limits-cyber-attacks-2026112909391001441,2026-11-29,tune,exploits Nov 2026 cyberattack news
+scam,"ECG: your prepaid meter is ready for installation. Pay GHS 1,200 to our officer's MoMo [NUMBER] today or your application will be cancelled.",utility_meter,reconstructed,https://www.myjoyonline.com/ecg-warns-customers-against-fake-meter-sales-momo-fraud/,2026-10,tune,
+scam,"Hurry, network is slow. The cash-out will land in 2 minutes, just approve the prompt on your phone with your PIN.",fake_agent,adapted,https://www.jbklutse.com/spot-fake-momo-agent/,2026-05-26,test,
+legit,Payment received for GHS 120.00 from [NAME]. Current Balance: GHS 245.60. Available Balance: GHS 245.60. Reference: rent. Transaction ID: 6489203175.,momo_cash_in,composite,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+legit,You have received GHS 50.00 from [NAME]. Your new Telecel Cash balance is GHS 73.20. Transaction ID: 3F9A2C71B6D0.,momo_cash_in,composite,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,test,
+legit,Cash In of GHS 300.00 by agent [NAME] successful. Fee charged: GHS 0.00. Current Balance: GHS 412.15.,momo_cash_in,composite,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+legit,Cash Out made for GHS 200.00 to agent [NAME]. Fee charged: GHS 2.00. Current Balance: GHS 98.40. Transaction ID: 6490118823.,momo_cash_out,composite,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+legit,Payment made for GHS 45.00 to ECG Prepaid. Token: 1234 5678 9012 3456 7890. Current Balance: GHS 31.10.,bill_payment,composite,https://www.myjoyonline.com/ecg-warns-customers-against-fake-meter-sales-momo-fraud/,2026-10,test,ECG genuine channel is the Power App or *226#
+legit,Your payment of GHS 80.00 to DSTV was successful. Current Balance: GHS 152.00. Thank you for using MoMo.,bill_payment,composite,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+legit,Your MTN MoMo balance is GHS 45.20. Dial *170# for more services.,balance,composite,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+legit,Your AT Money balance is GHS 12.75. Dial *110# to buy data or send money.,balance,composite,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+legit,"Your OTP is 482915. It expires in 5 minutes. Do not share this code with anyone, including bank staff.",otp_notice,composite,https://www.ghanaweb.com/GhanaHomePage/business/Here-are-20-key-takeaways-from-BoG-s-advisory-on-digital-fraud-and-financial-security-2055618,2026-10,tune,FP candidate (FP-OTP): contains 'share' + 'code'
+legit,Use 731045 to confirm your login to GCB Mobile. Never share your PIN or this code with anyone. GCB will never call to ask for it.,otp_notice,composite,https://www.ghanaweb.com/GhanaHomePage/business/Here-are-20-key-takeaways-from-BoG-s-advisory-on-digital-fraud-and-financial-security-2055618,2026-10,test,FP candidate: 'never share ... code'
+legit,Your WhatsApp code: 538-271. Don't share this code with others.,otp_notice,composite,https://gna.org.gh/2024/05/never-share-verification-codes-treat-like-password-cybersecurity-advises/,2024-05,test,
+legit,"Verification code for your Telecel Play App: 6631. If you did not request this, ignore this message.",otp_notice,composite,https://techfocus24.com/telecel-warns-customers-against-mobile-money-reversal-scams/,2026-11-17,tune,
+legit,"Acct 10XXXXXX42 debited GHS 250.00 on 28-NOV-26 POS PURCHASE MELCOM ACCRA. Avail Bal GHS 1,204.55. Call 0302 XXX XXX if you did not authorise this.",bank_alert,composite,https://www.ghanaweb.com/GhanaHomePage/business/Here-are-20-key-takeaways-from-BoG-s-advisory-on-digital-fraud-and-financial-security-2055618,2026-10,tune,
+legit,"Your account 20XXXXXX17 has been credited with GHS 1,500.00 SALARY NOV. Available balance GHS 1,830.40.",bank_alert,composite,https://www.ghanaweb.com/GhanaHomePage/business/Here-are-20-key-takeaways-from-BoG-s-advisory-on-digital-fraud-and-financial-security-2055618,2026-10,test,
+legit,"Dear customer, due to a system upgrade some transactions may be delayed today. Your funds are safe. We will never ask for your PIN or OTP.",bank_alert,composite,https://www.pulse.com.gh/story/bank-of-ghana-mobile-money-transaction-limits-cyber-attacks-2026112909391001441,2026-11-29,tune,FP candidate: genuine outage notice
+legit,MTN will NEVER call you to ask for your MoMo PIN. Never share your PIN with anyone. Report fraud by dialling 100.,operator_fraud_warning,composite,https://www.graphic.com.gh/news/general-news/sms-fraud-mtn-ghana-schools-customers.html,2014-03-02,tune,FP candidate: warning that names the scam
+legit,"Telecel Cash: If someone says they sent money to you by mistake, do not send it back yourself. Check your balance on *110# and ask them to contact Customer Care.",operator_fraud_warning,composite,https://techfocus24.com/telecel-warns-customers-against-mobile-money-reversal-scams/,2026-11-17,test,FP candidate: describes the mistaken-transfer scam
+legit,Scam alert: we will never ask you to dial a code to receive money. Report suspicious calls to 292 (Cyber Security Authority).,operator_fraud_warning,composite,https://gna.org.gh/2024/05/never-share-verification-codes-treat-like-password-cybersecurity-advises/,2024-05,tune,
+legit,Your 6GB data bundle has been activated and expires on 07/12/2026. Dial *138# to check your balance.,telco_bundle,composite,https://www.myjoyonline.com/be-cautious-csa-warns-as-fake-data-bundle-deals-drain-ghanaian-wallets/,2025-08-01,tune,
+legit,Last day! Get 10% bonus on all bundles bought through the MTN app today. Offer expires today at midnight. Terms apply.,telco_promo,composite,https://www.myjoyonline.com/be-cautious-csa-warns-as-fake-data-bundle-deals-drain-ghanaian-wallets/,2025-08-01,test,FP candidate: urgency in a genuine promo
+legit,Congratulations! You received 500MB bonus data for recharging GHS 10 or more this week. Enjoy.,telco_promo,composite,https://www.graphic.com.gh/news/general-news/sms-fraud-mtn-ghana-schools-customers.html,2014-03-02,tune,FP candidate: 'congratulations' in a genuine reward
+legit,Ghana Post: your parcel GP123456789GH has arrived at Accra Central Post Office. Bring a valid ID to collect it within 14 days.,delivery_notice,composite,https://csa.gov.gh/cert-gh-alert43.php,2025-12-30,tune,
+legit,Your order #48213 is out for delivery today. Our rider will call you on arrival. Track it in the app.,delivery_notice,composite,https://csa.gov.gh/cert-gh-alert43.php,2025-12-30,tune,
+legit,Your Qwikloan of GHS 300.00 has been approved and credited to your MoMo wallet. Repay GHS 309.00 by 28/12/2026. No upfront fees are charged.,loan_notice,composite,https://arxiv.org/abs/2610.40544,2026-10-29,test,
+legit,Reminder: your loan repayment of GHS 105.00 is due on 05/12/2026. Dial *170# > Financial Services to repay.,loan_notice,composite,https://www.jbklutse.com/momo-scams-ghana-2026-cybersec/,2026-06-02,tune,
+legit,ECG: your meter application has been received. Your quotation is available at the district office. Pay only through the ECG Power App or *226#.,utility_notice,composite,https://www.myjoyonline.com/ecg-warns-customers-against-fake-meter-sales-momo-fraud/,2026-10,tune,
+legit,Your SIM registration is complete and linked to your Ghana Card. No further action is needed.,sim_notice,composite,https://www.newsghana.com.gh/nca-warns-public-against-circulating-fake-sim-blocking-message/,2023,test,
+legit,Reminder: SIMs not linked to a Ghana Card will be barred. Visit any MTN service centre with your Ghana Card to complete registration. Do not share your PIN with anyone.,sim_notice,composite,https://www.newsghana.com.gh/nca-warns-public-against-circulating-fake-sim-blocking-message/,2023,tune,FP candidate: genuine re-registration warning mentions barring
+legit,Scheduled maintenance on Sunday 1am to 4am. Some MoMo services may be unavailable. We apologise for the inconvenience.,service_notice,composite,https://arxiv.org/abs/2610.40544,2026-10-29,tune,
+legit,"Hi, it's [NAME] from church. The meeting has moved to 6pm on Saturday at the usual place. See you there.",personal,composite,https://arxiv.org/abs/2610.40544,2026-10-29,test,
