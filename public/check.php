@@ -39,6 +39,33 @@ if (is_file($enginePath)) {
 $result = function_exists('evaluate') ? evaluate($text) : null;
 $viewer = current_user();
 
+// Save the check: submission, verdict and every signal, in one transaction
+// (M2's save_check(), includes/queries.php). This is what feeds the scam
+// wall, the rule-health dashboard and moderation.
+//
+// If saving fails, the visitor still gets their verdict: the transaction
+// rolls back completely, so nothing half-written is left behind, and the
+// failure is logged for us to fix. Losing one row of statistics is better
+// than refusing to tell someone whether a message is a scam.
+if ($result !== null) {
+    require_once APP_ROOT . '/includes/queries.php';
+    try {
+        save_check(
+            $text,
+            $result,
+            [],                                   // URLs: M3's link extractor plugs in here (Phase 03)
+            $viewer !== null ? (int) $viewer['id'] : null,
+            null,                                 // sender number: no form field yet
+            client_ip_hash()
+        );
+    } catch (Throwable $e) {
+        app_log('error', 'Could not save check', [
+            'error' => $e->getMessage(),
+            'score' => $result['score'] ?? null,
+        ]);
+    }
+}
+
 $title = 'Result';
 require APP_ROOT . '/templates/header.php';
 ?>
@@ -52,7 +79,25 @@ require APP_ROOT . '/templates/header.php';
 <?php else: ?>
   <div class="card">
     <p class="score"><?= e((string) (int) ($result['score'] ?? 0)) ?></p>
-    <?php if (!empty($result['band'])): ?><p><strong><?= e($result['band']) ?></strong></p><?php endif; ?>
+    <?php
+$band = trim((string) ($result['band'] ?? ''));
+
+$bandClass = match (strtolower($band)) {
+    'looks safe' => 'safe',
+    'unclear' => 'unclear',
+    'suspicious' => 'suspicious',
+    'dangerous' => 'dangerous',
+    default => null,
+};
+?>
+
+<?php if ($band !== '' && $bandClass !== null): ?>
+    <p>
+        <span class="risk-band risk-band--<?= e($bandClass) ?>">
+            <?= e($band) ?>
+        </span>
+    </p>
+<?php endif; ?>
     <?php $signals = $result['signals'] ?? []; ?>
     <?php if ($signals): ?>
       <h2>Why</h2>
