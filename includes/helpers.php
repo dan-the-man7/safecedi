@@ -84,3 +84,16 @@ function client_ip_hash(): string
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     return $ip === '' ? '' : hash_hmac('sha256', $ip, $secret);
 }
+
+/**
+ * URL of a file under public/assets with its last-modified time added,
+ * e.g. "assets/css/app.css?v=1764870000". A browser that cached the old
+ * file fetches the new one as soon as a deploy changes it.
+ */
+function asset_url(string $path): string
+{
+    $file = APP_ROOT . '/public/' . ltrim($path, '/');
+    $version = is_file($file) ? (string) filemtime($file) : '';
+    return $version === '' ? $path : $path . '?v=' . $version;
+}
+

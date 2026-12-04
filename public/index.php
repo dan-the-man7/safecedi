@@ -31,9 +31,9 @@ require APP_ROOT . '/templates/header.php';
   <div class="hero__stage">
     <video class="hero__video" width="1200" height="1568" muted playsinline preload="none"
       aria-hidden="true" tabindex="-1" hidden>
-      <source src="assets/img/hero-phone.webm" type="video/webm; codecs=vp9">
+      <source src="<?= e(asset_url('assets/img/hero-phone.webm')) ?>" type="video/webm; codecs=vp9">
     </video>
-    <img class="hero__phone" src="assets/img/hero-phone.webp" width="1200" height="1568" fetchpriority="high"
+    <img class="hero__phone" src="<?= e(asset_url('assets/img/hero-phone.webp')) ?>" width="1200" height="1568" fetchpriority="high"
       alt="A hand holding a phone. On screen, a text from NCA says the SIM will be blocked within 24 hours unless you click http://nca-simverify.top/gh to update your details.">
   </div>
   <p class="lede">Got a text like this? Paste it below. SafeCedi marks the parts that look like a scam and tells you why. No account needed.</p>
