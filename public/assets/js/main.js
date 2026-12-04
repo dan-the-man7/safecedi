@@ -222,24 +222,6 @@ $(function () {
             });
         });
 
-        // The list item nearest the middle of the screen is lit.
-        $('.js-tricks').each(function () {
-            var $items = $(this).children('li');
-            $(this).closest('.tricks').addClass('js-tricks-on');
-            onScroll.push(function () {
-                var middle = viewH() / 2;
-                var best = null;
-                var bestGap = Infinity;
-                $items.each(function () {
-                    var box = this.getBoundingClientRect();
-                    var gap = Math.abs(box.top + box.height / 2 - middle);
-                    if (gap < bestGap) { bestGap = gap; best = this; }
-                });
-                $items.not(best).removeClass('is-active');
-                $(best).addClass('is-active');
-            });
-        });
-
         // The hero headline drifts up and fades as it scrolls away.
         var $hero = $('.hero');
         if ($hero.length) {
@@ -249,11 +231,40 @@ $(function () {
                 $hero[0].style.setProperty('--hs', hs.toFixed(3));
             });
         }
+    }
 
-        if (onScroll.length) {
-            $win.on('scroll resize', queueScroll);
-            runScroll();
-        }
+    // "What SafeCedi looks for": the list item nearest the reading line is
+    // lit and the phone beside it shows that trick's example text. This
+    // runs with reduced motion too, because the picture is content; the
+    // CSS just swaps it without the fade. On narrow screens the phone is
+    // pinned at the top, so the reading line sits lower, under the phone.
+    $('.js-tricks').each(function () {
+        var $section = $(this).closest('.tricks');
+        var $items = $(this).children('li');
+        var $shots = $section.find('.tricks__shot');
+        var current = null;
+        $section.addClass('js-tricks-on');
+        onScroll.push(function () {
+            var line = viewH() * (window.matchMedia('(max-width: 47.99rem)').matches ? 0.74 : 0.5);
+            var best = null;
+            var bestGap = Infinity;
+            $items.each(function () {
+                var box = this.getBoundingClientRect();
+                var gap = Math.abs(box.top + box.height / 2 - line);
+                if (gap < bestGap) { bestGap = gap; best = this; }
+            });
+            if (best === current) { return; }
+            current = best;
+            $items.not(best).removeClass('is-active');
+            $(best).addClass('is-active');
+            $shots.removeClass('is-active')
+                .filter('[data-shot="' + $(best).data('shot') + '"]').addClass('is-active');
+        });
+    });
+
+    if (onScroll.length) {
+        $win.on('scroll resize', queueScroll);
+        runScroll();
     }
 
     // Glass cards: a soft glare follows the pointer across the pane.
