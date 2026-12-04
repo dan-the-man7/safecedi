@@ -14,6 +14,18 @@
     --c-error: #ef4444;
     --c-warning: #f59e0b;
 
+    --risk-safe: #15803d;
+--risk-safe-bg: #f0fdf4;
+
+--risk-unclear: #2563eb;
+--risk-unclear-bg: #eff6ff;
+
+--risk-suspicious: #d97706;
+--risk-suspicious-bg: #fffbeb;
+
+--risk-dangerous: #dc2626;
+--risk-dangerous-bg: #fef2f2;
+
     --space: 1rem;
     --radius: 12px;
     --radius-lg: 20px;
@@ -361,6 +373,36 @@ button.primary {
     font-size: 2rem;
     font-weight: 800;
     margin: 0;
+}
+
+.risk-band {
+    display: inline-flex;
+    align-items: center;
+    padding: .55rem 1rem;
+    border-radius: 50px;
+    font-size: .9rem;
+    font-weight: 700;
+    border: 1px solid currentColor;
+}
+
+.risk-band--safe {
+    color: var(--risk-safe);
+    background: var(--risk-safe-bg);
+}
+
+.risk-band--unclear {
+    color: var(--risk-unclear);
+    background: var(--risk-unclear-bg);
+}
+
+.risk-band--suspicious {
+    color: var(--risk-suspicious);
+    background: var(--risk-suspicious-bg);
+}
+
+.risk-band--dangerous {
+    color: var(--risk-dangerous);
+    background: var(--risk-dangerous-bg);
 }
 
 .message-echo {
