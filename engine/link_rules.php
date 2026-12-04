@@ -85,6 +85,27 @@ final class LinkRules
             'weight'      => 5,
             'description' => 'Explicit unencrypted http:// link rather than https://',
         ],
+        // Phase 3 redirect-chain and reachability signals
+        'LINK_REDIRECT_CHAIN' => [
+            'category'    => 'link',
+            'weight'      => 12,
+            'description' => 'Link bounces through multiple redirects, loops, or hits the hop cap',
+        ],
+        'LINK_REDIRECT_CROSS_DOMAIN' => [
+            'category'    => 'link',
+            'weight'      => 14,
+            'description' => 'Redirect chain lands on a different domain than the visible link',
+        ],
+        'LINK_REDIRECT_REFUSED' => [
+            'category'    => 'link',
+            'weight'      => 25,
+            'description' => 'Redirect chain pointed at an internal, private, or disallowed address',
+        ],
+        'REP_UNREACHABLE' => [
+            'category'    => 'reputation',
+            'weight'      => 15,
+            'description' => 'Destination host could not be reached, so the verdict stays Unclear not Safe',
+        ],
     ];
 
     private const SHORTENERS = [
@@ -263,6 +284,114 @@ final class LinkRules
 
         if ($scheme === 'http') {
             $emit('LINK_INSECURE_HTTP', 'Explicit unencrypted http:// link');
+        }
+
+        return $signals;
+    }
+
+    /**
+     * Score a RedirectResolver::resolve() result (Phase 3).
+     *
+     * Runs LinkRules::analyse() (and Lookalike::check()) on the final
+     * destination host so a harmless-looking shortener that lands on a
+     * lookalike/risky domain receives those destination signals.
+     *
+     * @param array<string,mixed> $resolution
+     * @param array<string,mixed> $originalLink
+     * @param array<string,array<string,mixed>> $catalog
+     * @return list<array<string,mixed>>
+     */
+    public static function analyseResolution(
+        array $resolution,
+        array $originalLink = [],
+        array $catalog = self::CATALOG
+    ): array {
+        $signals = [];
+        $snippet = (string) ($originalLink['raw'] ?? $originalLink['url'] ?? $resolution['initial_url'] ?? '');
+        $start   = (int) ($originalLink['start'] ?? 0);
+        $length  = (int) ($originalLink['length'] ?? 0);
+
+        $emit = static function (string $code, string $detail) use (&$signals, $snippet, $start, $length, $catalog): void {
+            if (!isset($catalog[$code])) {
+                return;
+            }
+            $signals[] = [
+                'code'     => $code,
+                'category' => (string) ($catalog[$code]['category'] ?? 'link'),
+                'weight'   => (int) $catalog[$code]['weight'],
+                'snippet'  => $snippet,
+                'start'    => $start,
+                'length'   => $length,
+                'detail'   => $detail,
+            ];
+        };
+
+        $hops = $resolution['hops'] ?? [];
+        if (!empty($resolution['loop']) || !empty($resolution['truncated']) || count($hops) >= 3) {
+            $reason = !empty($resolution['loop'])
+                ? 'redirect loop detected'
+                : (!empty($resolution['truncated']) ? 'exceeded max hop cap' : count($hops) . ' hops');
+            $emit('LINK_REDIRECT_CHAIN', "Redirect chain ({$reason})");
+        }
+
+        $initialHost = strtolower(rtrim((string) ($resolution['initial_host'] ?? $originalLink['host'] ?? ''), '.'));
+        $finalHost   = strtolower(rtrim((string) ($resolution['final_host'] ?? ''), '.'));
+        if ($initialHost !== '' && $finalHost !== '') {
+            $initReg  = self::splitHost($initialHost)['registrable'];
+            $finalReg = self::splitHost($finalHost)['registrable'];
+            if ($initReg !== '' && $finalReg !== '' && $initReg !== $finalReg) {
+                $emit('LINK_REDIRECT_CROSS_DOMAIN', "Redirected from '{$initReg}' to '{$finalReg}'");
+            }
+        }
+
+        if (!empty($resolution['refused'])) {
+            $why = (string) ($resolution['error'] ?? 'ssrf_refused');
+            $emit('LINK_REDIRECT_REFUSED', "SSRF guard refused redirect target ({$why})");
+            $emit('REP_UNREACHABLE', "Redirect target refused ({$why})");
+            return $signals;
+        }
+
+        if (!empty($resolution['unreachable'])) {
+            $why = (string) ($resolution['error'] ?? 'unreachable');
+            $emit('REP_UNREACHABLE', "Link could not be reached ({$why})");
+        }
+
+        $finalUrl   = (string) ($resolution['final_url'] ?? '');
+        $initialUrl = (string) ($resolution['initial_url'] ?? $originalLink['url'] ?? '');
+        if ($finalHost !== '' && $finalUrl !== '' && strtolower($finalUrl) !== strtolower($initialUrl)) {
+            $parts = parse_url($finalUrl);
+            if ($parts !== false) {
+                $path = (string) ($parts['path'] ?? '');
+                if (isset($parts['query']) && $parts['query'] !== '') {
+                    $path .= '?' . $parts['query'];
+                }
+                if (isset($parts['fragment']) && $parts['fragment'] !== '') {
+                    $path .= '#' . $parts['fragment'];
+                }
+                $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : null;
+                $port   = isset($parts['port']) ? (int) $parts['port'] : null;
+                $defaultPort = $scheme === 'https' ? 443 : 80;
+
+                $finalLink = [
+                    'raw'        => $snippet,
+                    'url'        => $finalUrl,
+                    'scheme'     => $scheme,
+                    'host'       => $finalHost,
+                    'is_idn'     => str_contains($finalHost, 'xn--'),
+                    'ip_like'    => filter_var($finalHost, FILTER_VALIDATE_IP) !== false,
+                    'port'       => ($port !== null && $port !== $defaultPort) ? $port : null,
+                    'userinfo'   => $parts['user'] ?? null,
+                    'path'       => $path,
+                    'obfuscated' => false,
+                    'start'      => $start,
+                    'length'     => $length,
+                ];
+
+                foreach (self::analyse($finalLink, $catalog) as $destSig) {
+                    $destSig['detail'] = "Final destination '{$finalHost}': " . $destSig['detail'];
+                    $signals[] = $destSig;
+                }
+            }
         }
 
         return $signals;
