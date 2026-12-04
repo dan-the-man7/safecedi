@@ -40,12 +40,6 @@ $zones = [
 <figure class="gauge gauge--<?= e($band['slug']) ?>" data-score="<?= $score ?>">
   <svg class="gauge__svg" viewBox="0 0 240 222" role="img"
        aria-label="Risk score <?= $score ?> out of 100, <?= e($band['label']) ?>">
-    <defs>
-      <linearGradient id="gauge-fill" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="210" y2="0">
-        <stop offset="0" class="gauge__stop-start"/>
-        <stop offset="1" class="gauge__stop-end"/>
-      </linearGradient>
-    </defs>
 
     <?php for ($v = 0; $v <= 100; $v += 5):
         $major = in_array($v, [0, 15, 30, 60, 100], true);
