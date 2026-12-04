@@ -19,7 +19,7 @@ $navLink = static function (string $href, string $label) use ($currentPage): str
     <title><?= e($title ?? 'SafeCedi') ?> · SafeCedi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Monda:wght@400;700&family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Monda:wght@700&family=Poppins:wght@400;600&display=swap">
     <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>

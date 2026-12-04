@@ -1,9 +1,7 @@
-/* Hallmark · custom · genre: modern-minimal · scope: app screens + one home hero · modes: dark only (owner's request) · fonts: Monda (heads), Poppins (body), Caveat (evidence notes only) · data: real (database), no invented figures */
+/* Hallmark · custom · genre: modern-minimal · scope: app screens + one home hero · modes: dark only (owner's request) · surface: absolute black, by request · fonts: Monda (heads), Poppins (body), Caveat (evidence notes only) · data: real (database), no invented figures */
 /* critique: one blue, used for actions, focus and the gauge; the four band colours only ever mean risk; the signature is the marked-up message on the result page */
-/* waive 7a/7b (pure black and white): the owner asked for a black site in #0466c8 and white */
-/* waive gauge rule (data-viz): one gauge for the single verdict, chosen by the owner; the dashboard itself uses bars and a table */
-/* waive 10a on the evidence marks: background-size sweeps the marker so it can follow a phrase across a line break; transform cannot */
-/* waive one-reveal / 500ms motion budget on the result page: the evidence plays signal by signal, the demo moment the build plan describes */
+/* Hallmark · waive 7b · --color-paper is #000000 · the owner asked for a black background across the whole site */
+/* note: the evidence marker animates background-size rather than a transform, because it has to follow a phrase across a line break */
 
 /* ==========================================================================
    SafeCedi stylesheet  (owner: M4, UI)
@@ -22,6 +20,8 @@
     --color-paper-3: #151922;        /* wells inside cards, hover rows */
     --color-rule: #262c38;           /* hairlines */
     --color-rule-strong: #3a4252;
+    --color-field-edge: #6b7486;     /* input borders: 3:1 or more on every surface */
+    --color-header: rgba(0, 0, 0, 0.92);
     --color-ink: #ffffff;            /* headings and body text */
     --color-ink-2: #c3cad6;          /* secondary text, 12:1 on black */
     --color-muted: #8c96a8;          /* hints and labels, 6.9:1 on black */
@@ -43,6 +43,10 @@
     --color-unclear-soft: rgba(250, 204, 21, 0.14);
     --color-suspicious-soft: rgba(251, 146, 60, 0.16);
     --color-dangerous-soft: rgba(248, 113, 113, 0.16);
+    --color-safe-mid: rgba(52, 211, 153, 0.34);
+    --color-unclear-mid: rgba(250, 204, 21, 0.32);
+    --color-suspicious-mid: rgba(251, 146, 60, 0.38);
+    --color-dangerous-mid: rgba(248, 113, 113, 0.38);
     --color-error: #f87171;
     --color-success: #34d399;
 
@@ -84,6 +88,8 @@
     --dur-long: 420ms;
 
     color-scheme: dark;
+    scrollbar-color: var(--color-rule-strong) var(--color-paper);
+    caret-color: var(--color-accent-text);
 }
 
 
@@ -125,6 +131,7 @@ h3 {
     margin: 0 0 var(--space-3);
     overflow-wrap: break-word;
     min-width: 0;
+    text-wrap: balance;
 }
 
 h1 { font-size: var(--text-3xl); letter-spacing: -0.01em; }
@@ -133,6 +140,7 @@ h3 { font-size: var(--text-base); }
 
 p {
     margin: 0 0 var(--space-4);
+    text-wrap: pretty;
 }
 
 a {
@@ -214,6 +222,7 @@ select {
 }
 
 .card {
+    color: var(--color-ink);
     background: var(--color-paper-2);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-lg);
@@ -257,8 +266,7 @@ form.card,
     position: sticky;
     top: 0;
     z-index: 5;
-    background: rgba(0, 0, 0, 0.88);
-    backdrop-filter: blur(10px);
+    background: var(--color-header);
     border-bottom: 1px solid var(--color-rule);
 }
 
@@ -308,14 +316,20 @@ form.card,
     font-size: var(--text-sm);
 }
 
+.link-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
 .site-nav a,
 .link-button {
     color: var(--color-ink-2);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 400;
     background: none;
     border: 0;
-    padding: var(--space-1) 0;
+    padding: 0;
     cursor: pointer;
     transition: color var(--dur-micro) var(--ease-out);
 }
@@ -396,7 +410,7 @@ select {
     padding: var(--space-3) var(--space-4);
     background: var(--color-paper);
     color: var(--color-ink);
-    border: 1px solid var(--color-rule-strong);
+    border: 1px solid var(--color-field-edge);
     border-radius: var(--radius);
     transition: border-color var(--dur-micro) var(--ease-out);
 }
@@ -404,7 +418,15 @@ select {
 input:hover,
 textarea:hover,
 select:hover {
-    border-color: var(--color-muted);
+    border-color: var(--color-ink-2);
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled,
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 input:focus-visible,
@@ -490,7 +512,7 @@ button.primary {
 
 .text-link {
     font-size: var(--text-sm);
-    font-weight: 500;
+    font-weight: 400;
 }
 
 .flash {
@@ -785,9 +807,9 @@ form.card.scanner {
     transition: background-size 560ms var(--ease-out), color var(--dur-short) var(--ease-out);
 }
 
-.ev--high { --tone: var(--color-dangerous);  --tone-soft: var(--color-dangerous-soft);  --tone-mid: rgba(248, 113, 113, 0.38); }
-.ev--mid  { --tone: var(--color-suspicious); --tone-soft: var(--color-suspicious-soft); --tone-mid: rgba(251, 146, 60, 0.38); }
-.ev--low  { --tone: var(--color-unclear);    --tone-soft: var(--color-unclear-soft);    --tone-mid: rgba(250, 204, 21, 0.32); }
+.ev--high { --tone: var(--color-dangerous);  --tone-soft: var(--color-dangerous-soft);  --tone-mid: var(--color-dangerous-mid); }
+.ev--mid  { --tone: var(--color-suspicious); --tone-soft: var(--color-suspicious-soft); --tone-mid: var(--color-suspicious-mid); }
+.ev--low  { --tone: var(--color-unclear);    --tone-soft: var(--color-unclear-soft);    --tone-mid: var(--color-unclear-mid); }
 
 /* The hand-written note: SVG text whose outline is traced like a pen,
    then filled in (the 21st.dev "handwriting text" look). */
@@ -812,7 +834,7 @@ form.card.scanner {
 
 .ev-note__svg text {
     font-family: var(--font-hand);
-    font-weight: 500;
+    font-weight: 600;
     font-size: 21px;
     fill: var(--tone);
     stroke: var(--tone);
@@ -844,7 +866,6 @@ form.card.scanner {
     padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 2.4rem);
     background: var(--color-paper);
     border: 1px solid var(--color-rule);
-    border-left: 3px solid var(--tone);
     border-radius: var(--radius);
     transition: background-color var(--dur-short) var(--ease-out),
                 border-color var(--dur-short) var(--ease-out),
@@ -864,6 +885,7 @@ form.card.scanner {
     place-items: center;
     border-radius: var(--radius-pill);
     background: var(--tone-soft);
+    box-shadow: inset 0 0 0 1px var(--tone);
     color: var(--color-ink);
     font-size: var(--text-xs);
     font-weight: 600;
@@ -938,7 +960,7 @@ form.card.scanner {
 .wall-filters label {
     margin: 0 0 var(--space-1);
     font-size: var(--text-sm);
-    font-weight: 500;
+    font-weight: 400;
     color: var(--color-ink-2);
 }
 
@@ -965,6 +987,7 @@ form.card.scanner {
 }
 
 .wall-card {
+    color: var(--color-ink);
     break-inside: avoid;
     margin: 0 0 var(--space-4);
     padding: var(--space-5);
@@ -1208,7 +1231,7 @@ form.card.scanner {
 
 .data-table th {
     color: var(--color-ink-2);
-    font-weight: 500;
+    font-weight: 400;
     white-space: nowrap;
 }
 
@@ -1227,12 +1250,18 @@ form.card.scanner {
 }
 
 .data-table .rule-name {
-    font-weight: 500;
+    font-weight: 400;
     color: var(--color-ink);
 }
 
 .data-table .rule-code {
-    display: block;
+    display: inline-block;
+    margin-top: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+}
+
+.rule-code-note {
     color: var(--color-muted);
     font-size: var(--text-xs);
 }

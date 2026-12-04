@@ -162,7 +162,7 @@ require APP_ROOT . '/templates/header.php';
 <section aria-labelledby="rules-title">
   <div class="section-head">
     <h2 id="rules-title">Every rule</h2>
-    <p class="hint">False-positive rate is the share of a rule's alerts that people marked wrong.</p>
+    <p class="hint">False-positive rate is the share of a rule’s alerts that people marked wrong.</p>
   </div>
   <div class="table-wrap">
     <table class="data-table data-table--stack">
@@ -184,7 +184,7 @@ require APP_ROOT . '/templates/header.php';
           <tr class="<?= (int) $rule['active'] === 1 ? '' : 'is-inactive' ?>">
             <td>
               <span class="rule-name"><?= e(rule_explanation($rule['rule_code'])['label']) ?></span>
-              <span class="rule-code"><?= e($rule['rule_code']) ?><?= (int) $rule['active'] === 1 ? '' : ' (switched off)' ?></span>
+              <code class="rule-code"><?= e($rule['rule_code']) ?></code><span class="rule-code-note"><?= (int) $rule['active'] === 1 ? '' : ' (switched off)' ?></span>
             </td>
             <td data-label="Family"><span class="family"><?= e($rule['family']) ?></span></td>
             <td class="num" data-label="Weight"><?= e($weight($rule['weight'])) ?></td>

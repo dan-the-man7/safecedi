@@ -131,7 +131,7 @@ require APP_ROOT . '/templates/header.php';
               <?php if (($sig['match'] ?? '') !== ''): ?>
                 <p class="why__quote">“<?= e($sig['match']) ?>”</p>
               <?php endif; ?>
-              <p class="why__code"><?= e($code) ?></p>
+              <p class="why__code"><code><?= e($code) ?></code></p>
             </li>
           <?php endforeach; ?>
         </ol>

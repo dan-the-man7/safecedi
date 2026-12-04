@@ -33,7 +33,7 @@ function band_ui(?string $band): array
         'suspicious' => [
             'slug'   => 'suspicious',
             'label'  => 'Suspicious',
-            'advice' => 'Several scam patterns showed up. Do not reply, do not tap any link and do not dial any code in it.',
+            'advice' => 'This has the marks of a scam. Do not reply, do not tap any link and do not dial any code in it.',
         ],
         'dangerous' => [
             'slug'   => 'dangerous',
@@ -73,7 +73,7 @@ function rule_explanation(string $code): array
             'MTN, Telecel and banks never ask for your PIN, OTP or password. Anyone who does is stealing it.'],
         'LANG_DIAL_CODE' => ['Tells you to dial a code', 'dial code trick',
             'Dialling a code someone sent you can approve a payment out of your own wallet.'],
-        'LANG_MISTAKEN_TRANSFER' => ['The "wrong transfer" story', 'wrong transfer story',
+        'LANG_MISTAKEN_TRANSFER' => ['The “wrong transfer” story', 'wrong transfer story',
             'A stranger who "sent money by mistake" wants you to send real money back before theirs is reversed.'],
         'LANG_PRIZE' => ['Says you have won something', 'too-good prize',
             'You cannot win a promo you never entered. The prize is the bait.'],

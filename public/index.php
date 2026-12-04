@@ -24,7 +24,7 @@ $mainClass = 'container--home';
 require APP_ROOT . '/templates/header.php';
 ?>
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">Got a message you're not sure about?</h1>
+  <h1 id="hero-title">Got a message you’re not sure about?</h1>
   <p class="lede">Paste it below. SafeCedi shows which parts look like a scam, and why. No account needed.</p>
 </section>
 
@@ -36,7 +36,7 @@ require APP_ROOT . '/templates/header.php';
   </div>
   <textarea id="message" name="message" required maxlength="<?= MESSAGE_MAX_LENGTH ?>"
     placeholder="e.g. Dear customer, your MoMo wallet will be blocked in 24 hours. Dial *170# and enter your PIN to verify."></textarea>
-  <p class="hint">Up to <?= number_format(MESSAGE_MAX_LENGTH) ?> characters. Don't paste your own PIN or password.</p>
+  <p class="hint">Up to <?= number_format(MESSAGE_MAX_LENGTH) ?> characters. Don’t paste your own PIN or password.</p>
   <button class="primary" type="submit">Check message</button>
 </form>
 
