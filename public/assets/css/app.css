@@ -172,6 +172,11 @@ select {
     color: inherit;
 }
 
+/* Classes that set display (buttons) must not beat the hidden attribute. */
+[hidden] {
+    display: none !important;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;

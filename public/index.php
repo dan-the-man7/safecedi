@@ -48,7 +48,7 @@ require APP_ROOT . '/templates/header.php';
   </div>
   <div class="recent__grid">
     <?php foreach ($recent as $row): $band = band_ui($row['band']); ?>
-      <article class="wall-card wall-card--<?= e($band['slug']) ?>">
+      <article class="wall-card">
         <p class="wall-card__meta">
           <span class="risk-band risk-band--<?= e($band['slug']) ?>"><?= e($band['label']) ?></span>
           <span class="wall-card__time"><?= e(time_ago($row['submitted_at'])) ?></span>
