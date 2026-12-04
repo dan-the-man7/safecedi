@@ -17,6 +17,8 @@ cp .env.example .env            # then edit the DB_* values
 # 2. Database
 mysql -u root -p -e "CREATE DATABASE safecedi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 mysql -u root -p safecedi < database/schema.sql
+mysql -u root -p safecedi < database/seed.sql               # starter rules and allowlist
+mysql -u root -p safecedi < database/engine_rules_sync.sql  # every engine rule, at the engine's weights
 
 # 3. Check the setup
 php ops/healthcheck.php
