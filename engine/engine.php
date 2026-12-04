@@ -30,19 +30,21 @@ require_once __DIR__ . '/link_rules.php';
  */
 final class Engine
 {
-    public const VERSION = '0.2.0-phase2';
+    public const VERSION = '0.3.0-phase3';
     public const MAX_INPUT_CHARS = 5000;   // bounds regex work on hostile input
     public const MAX_SCORE = 100;
 
     /**
      * @param array<int,array<string,mixed>> $rules
      * @param array<string,array<string,mixed>> $linkCatalog
+     * @param array<string,array<string,mixed>> $resolutions Keyed by link url or raw text
      */
     public static function evaluate(
         string $text,
         array $rules,
         bool $includeLinkAnalysis = true,
-        array $linkCatalog = LinkRules::CATALOG
+        array $linkCatalog = LinkRules::CATALOG,
+        array $resolutions = []
     ): array {
         // Scrub invalid UTF-8 so the /u regexes never silently fail.
         if (!mb_check_encoding($text, 'UTF-8')) {
@@ -86,6 +88,19 @@ final class Engine
                     $seenCodes[$code] = true;
                     $signals[] = $sig;
                     $raw += $sig['weight'];
+                }
+
+                $res = $resolutions[$link['url']] ?? $resolutions[$link['raw']] ?? null;
+                if (is_array($res)) {
+                    foreach (LinkRules::analyseResolution($res, $link, $linkCatalog) as $sig) {
+                        $code = $sig['code'];
+                        if (isset($disabledCodes[$code]) || isset($seenCodes[$code])) {
+                            continue;
+                        }
+                        $seenCodes[$code] = true;
+                        $signals[] = $sig;
+                        $raw += $sig['weight'];
+                    }
                 }
             }
         }

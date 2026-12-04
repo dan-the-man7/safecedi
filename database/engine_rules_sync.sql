@@ -39,7 +39,11 @@ VALUES
     ('LINK_CRED_PATH', 'link', 'link_cred_path', NULL, 'flag', 15.00, 1, 'Path or query looks like a login, KYC, or credential-capture page'),
     ('LINK_BRAND_PATH', 'link', 'link_brand_path', NULL, 'flag', 15.00, 1, 'Known Ghanaian brand name appears in the path of an unrelated domain'),
     ('LINK_HYPHEN_HOST', 'link', 'link_hyphen_host', NULL, 'flag', 10.00, 1, 'Domain label contains multiple hyphens, typical of generated scam hosts'),
-    ('LINK_INSECURE_HTTP', 'link', 'link_insecure_http', NULL, 'flag', 5.00, 1, 'Explicit unencrypted http:// link rather than https://')
+    ('LINK_INSECURE_HTTP', 'link', 'link_insecure_http', NULL, 'flag', 5.00, 1, 'Explicit unencrypted http:// link rather than https://'),
+    ('LINK_REDIRECT_CHAIN', 'link', 'link_redirect_chain', NULL, 'flag', 12.00, 1, 'Link bounces through multiple redirects, loops, or hits the hop cap'),
+    ('LINK_REDIRECT_CROSS_DOMAIN', 'link', 'link_redirect_cross_domain', NULL, 'flag', 14.00, 1, 'Redirect chain lands on a different domain than the visible link'),
+    ('LINK_REDIRECT_REFUSED', 'link', 'link_redirect_refused', NULL, 'flag', 25.00, 1, 'Redirect chain pointed at an internal, private, or disallowed address'),
+    ('REP_UNREACHABLE', 'reputation', 'rep_unreachable', NULL, 'flag', 15.00, 1, 'Destination host could not be reached, so the verdict stays Unclear not Safe')
 ON DUPLICATE KEY UPDATE
     family = VALUES(family),
     pattern = VALUES(pattern),
