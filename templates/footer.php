@@ -1,10 +1,13 @@
 </main>
 
 <footer class="site-footer">
-    <p>
-        SafeCedi reports confidence, not certainty.
-        When in doubt, call your provider on its official number.
-    </p>
+    <div class="site-footer__inner">
+        <p class="site-footer__brand">SafeCedi</p>
+        <p>
+            SafeCedi reports confidence, not certainty.
+            When in doubt, call your provider on its official number.
+        </p>
+    </div>
 </footer>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

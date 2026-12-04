@@ -1,46 +1,63 @@
 <?php
 $viewer = current_user();
+
+// Which nav link is the current page, so it can be marked for screen
+// readers (aria-current) and shown in the brand blue.
+$currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$navLink = static function (string $href, string $label) use ($currentPage): string {
+    $current = $currentPage === $href ? ' aria-current="page"' : '';
+    return '<a href="' . e($href) . '"' . $current . '>' . e($label) . '</a>';
+};
 ?>
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="<?= e($description ?? 'SafeCedi shows which parts of a MoMo SMS or WhatsApp message look like a scam, and why.') ?>">
+    <meta name="color-scheme" content="dark">
     <title><?= e($title ?? 'SafeCedi') ?> · SafeCedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Monda:wght@400;700&family=Poppins:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
-    <a class="brand" href="index.php">
-        <span class="brand-icon">S</span>
-        SafeCedi
-    </a>
+    <div class="site-header__inner">
+        <a class="brand" href="index.php" aria-label="SafeCedi home">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-name">SafeCedi</span>
+        </a>
 
-    <nav aria-label="Main">
-        <a href="index.php">Check a Message</a>
+        <nav class="site-nav" aria-label="Main">
+            <?= $navLink('index.php', 'Check a message') ?>
+            <?= $navLink('wall.php', 'Scam wall') ?>
+            <?= $navLink('rule-health.php', 'Rule health') ?>
 
-        <?php if ($viewer === null): ?>
-            <a href="login.php">Sign In</a>
-            <a href="register.php" class="nav-cta">Create Account</a>
-        <?php else: ?>
+            <?php if ($viewer === null): ?>
+                <?= $navLink('login.php', 'Sign in') ?>
+                <a href="register.php" class="nav-cta">Create account</a>
+            <?php else: ?>
+                <?php if ($viewer['role'] === ROLE_MODERATOR): ?>
+                    <?= $navLink('moderate.php', 'Moderate') ?>
+                <?php endif; ?>
 
-            <?php if ($viewer['role'] === ROLE_MODERATOR): ?>
-                <a href="moderate.php">Moderate</a>
+                <?= $navLink('account.php', $viewer['display_name']) ?>
+
+                <form class="inline" method="post" action="logout.php">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="link-button">Sign out</button>
+                </form>
             <?php endif; ?>
-
-            <a href="account.php"><?= e($viewer['display_name']) ?></a>
-
-            <form class="inline" method="post" action="logout.php">
-                <?= csrf_field() ?>
-                <button type="submit" class="link-button">Sign Out</button>
-            </form>
-
-        <?php endif; ?>
-    </nav>
+        </nav>
+    </div>
 </header>
 
-<main class="container">
+<main class="container<?= isset($mainClass) ? ' ' . e($mainClass) : '' ?>" id="main">
 
 <?php foreach (take_flashes() as $f): ?>
     <div class="flash flash-<?= e($f['type']) ?>" role="status">

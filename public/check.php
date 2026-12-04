@@ -66,58 +66,85 @@ if ($result !== null) {
     }
 }
 
+require_once APP_ROOT . '/includes/ui.php';
+
 $title = 'Result';
 require APP_ROOT . '/templates/header.php';
 ?>
-<h1>Result</h1>
-
 <?php if ($result === null): ?>
+  <h1>Result</h1>
   <div class="card">
     <p><strong>The scoring engine is not connected yet.</strong></p>
     <p class="hint">Your message was received and validated. M3's <code>evaluate()</code> plugs in at <code>engine/evaluate.php</code>.</p>
   </div>
+  <h2>Your message</h2>
+  <p class="message"><?= e($text) ?></p>
 <?php else: ?>
-  <div class="card">
-    <p class="score"><?= e((string) (int) ($result['score'] ?? 0)) ?></p>
-    <?php
-$band = trim((string) ($result['band'] ?? ''));
+  <?php
+    $score   = max(0, min(100, (int) ($result['score'] ?? 0)));
+    $band    = band_ui($result['band'] ?? null);
+    $signals = order_signals($result['signals'] ?? []);
+    $pieces  = evidence_segments($text, $signals);
+    $noted   = [];   // signals whose hand-written note has already been placed
+  ?>
+  <div class="result">
 
-$bandClass = match (strtolower($band)) {
-    'looks safe' => 'safe',
-    'unclear' => 'unclear',
-    'suspicious' => 'suspicious',
-    'dangerous' => 'dangerous',
-    default => null,
-};
-?>
+    <section class="card verdict verdict--<?= e($band['slug']) ?>" aria-labelledby="verdict-title">
+      <?php require APP_ROOT . '/templates/gauge.php'; ?>
+      <h1 id="verdict-title" class="verdict__band"><?= e($band['label']) ?></h1>
+      <p class="verdict__advice"><?= e($band['advice']) ?></p>
+      <p class="verdict__count">
+        <?= $signals ? e(plural(count($signals), 'warning sign')) . ' found' : 'No warning signs matched' ?>
+      </p>
+    </section>
 
-<?php if ($band !== '' && $bandClass !== null): ?>
-    <p>
-        <span class="risk-band risk-band--<?= e($bandClass) ?>">
-            <?= e($band) ?>
-        </span>
-    </p>
-<?php endif; ?>
-    <?php $signals = $result['signals'] ?? []; ?>
-    <?php if ($signals): ?>
-      <h2>Why</h2>
-      <ul class="signals">
-        <?php foreach ($signals as $s): ?>
-          <li>
-            <strong><?= e($s['rule'] ?? 'rule') ?></strong>
-            (+<?= e((string) (int) ($s['weight'] ?? 0)) ?>):
-            “<?= e($s['match'] ?? '') ?>”
-          </li>
-        <?php endforeach; ?>
-      </ul>
-    <?php else: ?>
-      <p class="hint">No warning signs matched.</p>
-    <?php endif; ?>
+    <section class="card evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Your message, marked up</h2>
+
+      <?php /* Each highlighted piece is printed through e(): the marks are
+               built around escaped text, never from it. */ ?>
+      <p class="message message--evidence"><?php foreach ($pieces as $piece):
+          if ($piece['sig'] === null) { echo e($piece['text']); continue; }
+          $i   = $piece['sig'];
+          $sig = $signals[$i];
+          $why = rule_explanation((string) ($sig['rule'] ?? $sig['code'] ?? ''));
+        ?><mark class="ev ev--<?= e(signal_tone((int) ($sig['weight'] ?? 0))) ?>" data-sig="<?= $i ?>" data-weight="<?= (int) ($sig['weight'] ?? 0) ?>"><?php
+          if (!isset($noted[$i])): $noted[$i] = true;
+            ?><span class="ev-note" aria-hidden="true"><svg class="ev-note__svg" width="<?= 10 + 8 * mb_strlen($why['note']) ?>" height="26"><text x="2" y="19"><?= e($why['note']) ?></text></svg></span><?php
+          endif; ?><?= e($piece['text']) ?></mark><?php
+        endforeach; ?></p>
+
+      <h2 class="evidence__why-title">Why</h2>
+      <?php if ($signals): ?>
+        <ol class="why-list">
+          <?php foreach ($signals as $i => $sig):
+            $code = (string) ($sig['rule'] ?? $sig['code'] ?? '');
+            $why  = rule_explanation($code);
+            $tone = signal_tone((int) ($sig['weight'] ?? 0));
+          ?>
+            <li class="why why--<?= e($tone) ?>" data-sig="<?= $i ?>" style="--i: <?= $i ?>" tabindex="0">
+              <div class="why__head">
+                <h3 class="why__label"><?= e($why['label']) ?></h3>
+                <span class="why__weight">+<?= e((string) (int) ($sig['weight'] ?? 0)) ?></span>
+              </div>
+              <p class="why__text"><?= e($why['why']) ?></p>
+              <?php if (($sig['match'] ?? '') !== ''): ?>
+                <p class="why__quote">“<?= e($sig['match']) ?>”</p>
+              <?php endif; ?>
+              <p class="why__code"><?= e($code) ?></p>
+            </li>
+          <?php endforeach; ?>
+        </ol>
+      <?php else: ?>
+        <p class="hint">No rule matched anything in this message.</p>
+      <?php endif; ?>
+    </section>
+
   </div>
 <?php endif; ?>
 
-<h2>Your message</h2>
-<p class="message-echo"><?= e($text) ?></p>
-<p class="hint">Checked as <?= $viewer ? e($viewer['display_name']) : 'an anonymous visitor' ?>.</p>
-<p><a href="index.php">Check another message</a></p>
+<div class="result__after">
+  <a class="button-secondary" href="index.php">Check another message</a>
+  <p class="hint">Checked as <?= $viewer ? e($viewer['display_name']) : 'an anonymous visitor' ?>.</p>
+</div>
 <?php require APP_ROOT . '/templates/footer.php'; ?>
