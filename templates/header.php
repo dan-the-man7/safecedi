@@ -30,7 +30,6 @@ $navLink = static function (string $href, string $label) use ($currentPage): str
 <header class="site-header">
     <div class="site-header__inner">
         <a class="brand" href="index.php" aria-label="SafeCedi home">
-            <span class="brand-mark" aria-hidden="true">S</span>
             <span class="brand-name">SafeCedi</span>
         </a>
 
