@@ -18,8 +18,9 @@ $(function () {
     // hero's two lines), and number the words so CSS can stagger them. The
     // full sentence goes on aria-label, so a screen reader still hears one
     // heading rather than a string of separate words.
-    var splitWords = function (el) {
+    var splitWords = function (el, labelled) {
         var count = 0;
+        var hide = labelled !== false;
         var walk = function (node) {
             $(node).contents().each(function () {
                 if (this.nodeType === 3) {
@@ -32,7 +33,7 @@ $(function () {
                         } else {
                             var span = document.createElement('span');
                             span.className = 'word';
-                            span.setAttribute('aria-hidden', 'true');
+                            if (hide) { span.setAttribute('aria-hidden', 'true'); }
                             span.style.setProperty('--i', count++);
                             span.textContent = part;
                             frag.appendChild(span);
@@ -44,7 +45,9 @@ $(function () {
                 }
             });
         };
-        el.setAttribute('aria-label', $.trim($(el).text()).replace(/\s+/g, ' '));
+        if (hide) {
+            el.setAttribute('aria-label', $.trim($(el).text()).replace(/\s+/g, ' '));
+        }
         walk(el);
     };
 
@@ -69,25 +72,197 @@ $(function () {
 
     /* --- Home: the hand raising the phone --------------------------------- */
 
-    // With the intro clip: play it once, then swap to the still (the clip's
-    // last frame with a see-through background, so it can overlap the
-    // headline). Without the clip, the still itself tips up into place.
+    // The intro clip is a WebM with a see-through background, so the
+    // headline shows round the hand while it plays. It plays once, then the
+    // still (its last frame) takes over. Without the clip, or in a browser
+    // that plays WebM but drops the see-through part (Safari), the still
+    // itself tips up into place instead.
     var $stage = $('.hero__stage');
     if ($stage.length && !reduceMotion) {
         var video = $stage.find('.hero__video')[0];
-        var finish = function () { $stage.removeClass('is-playing').addClass('is-done'); };
+        var settled = false;
 
-        if (video && video.play) {
-            video.hidden = false;
-            $stage.addClass('is-playing');
-            $(video).on('ended error', finish);
-            var played = video.play();
-            if (played && played.catch) { played.catch(finish); }
-        } else {
-            $stage.addClass('js-hero');
+        var tipUp = function () {
+            if (settled) { return; }
+            settled = true;
+            if (video) { video.hidden = true; }
+            $stage.removeClass('is-loading is-playing').addClass('js-hero');
             $stage[0].getBoundingClientRect();
             setTimeout(function () { $stage.addClass('is-in'); }, 30);
+        };
+
+        // Draw the first frame small and look at its top-left corner, which
+        // is empty background: it must come out see-through.
+        var keepsAlpha = function () {
+            try {
+                var canvas = document.createElement('canvas');
+                canvas.width = 8;
+                canvas.height = 8;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, 8, 8);
+                return ctx.getImageData(0, 0, 1, 1).data[3] < 128;
+            } catch (err) {
+                return false;
+            }
+        };
+
+        var canWebm = video && video.canPlayType &&
+            video.canPlayType('video/webm; codecs="vp9"') !== '';
+
+        if (!canWebm) {
+            tipUp();
+        } else {
+            $stage.addClass('is-loading');
+            var slow = setTimeout(tipUp, 2500); // a slow line gets the still
+
+            $(video).one('loadeddata', function () {
+                clearTimeout(slow);
+                if (settled) { return; }
+                if (!keepsAlpha()) { tipUp(); return; }
+
+                settled = true;
+                video.hidden = false;
+                $stage.removeClass('is-loading').addClass('is-playing');
+                $(video).one('ended', function () {
+                    $stage.removeClass('is-playing').addClass('is-done');
+                });
+                var played = video.play();
+                if (played && played.catch) {
+                    played.catch(function () { settled = false; tipUp(); });
+                }
+            });
+            video.preload = 'auto';
+            video.load();
         }
+    }
+
+
+    /* --- Scroll motion (after the Dusk template and the reference page) --- */
+
+    var $win = $(window);
+    var viewH = function () { return window.innerHeight || document.documentElement.clientHeight; };
+    var onScroll = [];
+    var ticking = false;
+    var runScroll = function () {
+        ticking = false;
+        onScroll.forEach(function (fn) { fn(); });
+    };
+    var queueScroll = function () {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(runScroll);
+        }
+    };
+
+    if (!reduceMotion && 'IntersectionObserver' in window && window.requestAnimationFrame) {
+
+        // Blocks rise out of a blur as they come into view. Siblings in the
+        // same group follow one another.
+        var $reveal = $([
+            '.scanner', '.statement', '.tricks__foot', '.section-head',
+            '.wall-card', '.stat', '.dash-grid > .card', '.wall-count', '.pager'
+        ].join(','));
+        $reveal.each(function () {
+            var index = $(this).parent().children('.wall-card, .stat, .card').index(this);
+            this.style.setProperty('--ri', Math.max(0, index) % 6);
+        }).addClass('js-reveal');
+        document.body.getBoundingClientRect();
+
+        var rise = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    $(entry.target).addClass('is-in');
+                    rise.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        $reveal.each(function () { rise.observe(this); });
+
+        // Numbers on the dashboard count up when they come into view.
+        $('.stat__value').each(function () {
+            var el = this;
+            var match = /^([\d,]+)(%?)$/.exec($.trim($(el).text()));
+            if (!match) { return; }
+            var target = parseInt(match[1].replace(/,/g, ''), 10);
+            var suffix = match[2];
+            var counter = new IntersectionObserver(function (entries) {
+                if (!entries[0].isIntersecting) { return; }
+                counter.disconnect();
+                $({ n: 0 }).animate({ n: target }, {
+                    duration: 1400,
+                    easing: 'swing',
+                    step: function (now) { el.textContent = Math.round(now).toLocaleString('en-GB') + suffix; },
+                    complete: function () { el.textContent = target.toLocaleString('en-GB') + suffix; }
+                });
+            });
+            el.textContent = '0' + suffix;
+            counter.observe(el);
+        });
+
+        // The statement's words light up one by one as it scrolls past.
+        $('.js-scroll-words').each(function () {
+            var el = this;
+            splitWords(el, false);
+            var $words = $(el).find('.word');
+            var total = $words.length;
+            onScroll.push(function () {
+                var box = el.getBoundingClientRect();
+                var h = viewH();
+                // 0 when the top reaches 85% down the screen, 1 when the
+                // bottom reaches 45%.
+                var start = h * 0.85;
+                var end = h * 0.45;
+                var progress = (start - box.top) / ((start - end) + box.height);
+                progress = Math.min(1, Math.max(0, progress));
+                var lit = progress * total;
+                $words.each(function (i) {
+                    var v = Math.min(1, Math.max(0, lit - i));
+                    this.style.setProperty('--lit', v.toFixed(2));
+                });
+            });
+        });
+
+        // The list item nearest the middle of the screen is lit.
+        $('.js-tricks').each(function () {
+            var $items = $(this).children('li');
+            $(this).closest('.tricks').addClass('js-tricks-on');
+            onScroll.push(function () {
+                var middle = viewH() / 2;
+                var best = null;
+                var bestGap = Infinity;
+                $items.each(function () {
+                    var box = this.getBoundingClientRect();
+                    var gap = Math.abs(box.top + box.height / 2 - middle);
+                    if (gap < bestGap) { bestGap = gap; best = this; }
+                });
+                $items.not(best).removeClass('is-active');
+                $(best).addClass('is-active');
+            });
+        });
+
+        // The hero headline drifts up and fades as it scrolls away.
+        var $hero = $('.hero');
+        if ($hero.length) {
+            onScroll.push(function () {
+                var y = window.pageYOffset || document.documentElement.scrollTop;
+                var hs = Math.min(1, Math.max(0, y / ($hero.outerHeight() || 1)));
+                $hero[0].style.setProperty('--hs', hs.toFixed(3));
+            });
+        }
+
+        if (onScroll.length) {
+            $win.on('scroll resize', queueScroll);
+            runScroll();
+        }
+    }
+
+    // Glass cards: a soft glare follows the pointer across the pane.
+    if (!reduceMotion) {
+        $(document).on('pointermove', '.card, .wall-card, .stat', function (event) {
+            var box = this.getBoundingClientRect();
+            this.style.setProperty('--gx', (event.clientX - box.left) + 'px');
+            this.style.setProperty('--gy', (event.clientY - box.top) + 'px');
+        });
     }
 
 

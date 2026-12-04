@@ -81,7 +81,7 @@ require APP_ROOT . '/templates/header.php';
   </div>
 <?php else: ?>
 
-<section class="stat-row" aria-label="This week in figures">
+<section class="stat-row glow-field" aria-label="This week in figures">
   <figure class="stat stat--lead">
     <figcaption class="stat__label">Checks, last 7 days</figcaption>
     <span class="stat__value"><?= number_format($weekTotal) ?></span>
@@ -103,7 +103,7 @@ require APP_ROOT . '/templates/header.php';
   </figure>
 </section>
 
-<div class="dash-grid">
+<div class="dash-grid glow-field">
   <section class="card" aria-labelledby="trend-title">
     <h2 id="trend-title">Checks per day</h2>
     <?php if ($weekTotal === 0): ?>

@@ -36,7 +36,26 @@
     --color-ink: #ffffff;            /* headings and body text */
     --color-ink-2: #c3cad6;
     --color-head-soft: #dde2ea;      /* the hero headline: white, a touch softer */
-    --color-glow: rgba(255, 255, 255, 0.07);          /* secondary text, 12:1 on black */
+    --color-glow: rgba(255, 255, 255, 0.07);
+    --color-glass: rgba(10, 12, 16, 0.45);           /* the smoked glass of a card */
+    --color-glass-edge: rgba(255, 255, 255, 0.16);
+    --color-rim-cool: #9fd0ff;                       /* the pale blue in the travelling rim */
+    --color-rim-white: rgba(255, 255, 255, 0.95);
+    --color-rim-white-soft: rgba(255, 255, 255, 0.7);
+    --glass-hi: rgba(255, 255, 255, 0.11);           /* glass pane, lit top-left */
+    --glass-mid: rgba(255, 255, 255, 0.045);
+    --glass-lo: rgba(255, 255, 255, 0.015);
+    --glass-foot: rgba(255, 255, 255, 0.07);         /* the faint light along the bottom */
+    --glass-sheen: rgba(255, 255, 255, 0.12);
+    --glass-glare: rgba(255, 255, 255, 0.12);        /* the glare under the pointer */
+    --glass-edge-lit: rgba(255, 255, 255, 0.38);     /* the lit top-left edge */
+    --glass-edge-dim: rgba(255, 255, 255, 0.1);
+    --glass-inner: rgba(255, 255, 255, 0.14);
+    --glow-blue: rgba(4, 102, 200, 0.34);            /* the light behind groups of cards */
+    --glow-sky: rgba(77, 155, 234, 0.2);
+    --glow-white: rgba(255, 255, 255, 0.05);
+    --color-well: rgba(0, 0, 0, 0.55);               /* the message box inside the glass */
+    --color-shiny-inset: #1a1d24;
     --color-muted: #8c96a8;          /* hints and labels, 6.9:1 on black */
 
     --color-accent: #0466c8;         /* the brand blue: buttons, gauge, active nav */
@@ -91,12 +110,14 @@
     --radius: 10px;
     --radius-lg: 16px;
     --radius-pill: 999px;
+    --radius-glass: 22px;
 
     --container: 72rem;
     --measure: 40rem;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);      /* scroll reveals, from the Dusk template */
     --dur-micro: 120ms;
     --dur-short: 220ms;
     --dur-long: 420ms;
@@ -239,11 +260,137 @@ select {
 
 .card {
     color: var(--color-ink);
-    background: var(--color-paper-2);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
     padding: var(--space-6);
     margin-bottom: var(--space-5);
+}
+
+/* Glass cards, rebuilt from the 21st.dev "Vitra glass pricing" cards
+   (codeandchill): a smoked glass pane with a lit top-left edge, a soft
+   sheen, and a thin rim of light that slowly travels round the edge.
+   The rim is brighter on hover, and a glare follows the pointer.
+   Here the light is the brand blue and white, not Vitra's amber and cyan.
+   On a black page glass has nothing to blur, so the sections that hold
+   cards carry a faint blue glow behind them (.glow-field). */
+@property --rim-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@property --glare {
+    syntax: "<number>";
+    initial-value: 0;
+    inherits: true;
+}
+
+.card,
+.wall-card,
+.stat {
+    --glass-tint: transparent;
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-glass);
+    border: 1px solid var(--color-glass-edge);
+    background:
+        linear-gradient(var(--glass-tint), var(--glass-tint)),
+        linear-gradient(150deg, var(--glass-hi), var(--glass-mid) 34%,
+                        var(--glass-lo) 62%, var(--glass-foot)),
+        var(--color-glass);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow:
+        inset 1.5px 1.5px 0 var(--glass-edge-lit),
+        inset -1px -1px 0 var(--glass-edge-dim),
+        inset 0 18px 40px -18px var(--glass-inner),
+        inset 0 -30px 60px -30px var(--glass-foot);
+    transition: --glare var(--dur-long) var(--ease-out);
+}
+
+/* The travelling rim: a turning conic gradient, masked down to the edge. */
+.card::before,
+.wall-card::before,
+.stat::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--rim-angle),
+        transparent 0 6%, var(--color-rim-cool) 11%, transparent 17% 30%,
+        var(--color-rim-white) 36%, transparent 42% 55%,
+        var(--color-accent-text) 61%, transparent 67% 80%,
+        var(--color-rim-white-soft) 86%, transparent 92%);
+    -webkit-mask: linear-gradient(var(--color-paper) 0 0) content-box, linear-gradient(var(--color-paper) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(var(--color-paper) 0 0) content-box exclude, linear-gradient(var(--color-paper) 0 0);
+    opacity: 0.5;
+    animation: rim-turn 10s linear infinite;
+    transition: opacity 700ms var(--ease-out);
+}
+
+.wall-card:nth-child(3n + 2)::before { animation-duration: 8s; animation-direction: reverse; }
+.wall-card:nth-child(3n)::before     { animation-duration: 12s; }
+
+/* The sheen on the glass, and the glare that follows the pointer. */
+.card::after,
+.wall-card::after,
+.stat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        radial-gradient(18rem circle at var(--gx, 50%) var(--gy, 0%),
+                        color-mix(in srgb, var(--glass-glare) calc(var(--glare) * 100%), transparent), transparent 62%),
+        radial-gradient(70% 34% at 18% 0%, var(--glass-sheen), transparent 70%),
+        radial-gradient(60% 22% at 90% 100%, var(--glass-foot), transparent 70%),
+        linear-gradient(115deg, transparent 38%, var(--glass-mid) 46%, transparent 54%);
+}
+
+.card:hover,
+.wall-card:hover,
+.stat:hover,
+.card:focus-within {
+    --glare: 1;
+}
+
+.card:hover::before,
+.wall-card:hover::before,
+.stat:hover::before,
+.card:focus-within::before {
+    opacity: 1;
+}
+
+@keyframes rim-turn {
+    to { --rim-angle: 360deg; }
+}
+
+/* The faint blue light behind a group of glass cards. */
+.glow-field {
+    position: relative;
+    isolation: isolate;
+}
+
+.glow-field::before {
+    content: "";
+    position: absolute;
+    inset: -15% -10%;
+    z-index: -1;
+    pointer-events: none;
+    /* Each glow fades out well inside the box, so no edge ever shows. */
+    background:
+        radial-gradient(34% 40% at 30% 45%, var(--glow-blue), transparent 70%),
+        radial-gradient(32% 38% at 72% 58%, var(--glow-sky), transparent 70%),
+        radial-gradient(26% 30% at 52% 30%, var(--glow-white), transparent 70%);
+    animation: glow-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes glow-drift {
+    to { transform: translate(-3%, 2%) scale(1.05); }
 }
 
 /* Forms on the sign-in, register and account pages stay at a reading width. */
@@ -663,19 +810,17 @@ button.primary {
     height: auto;
 }
 
-/* The intro clip (made with Seedance 2.5) plays first, then hands over to
-   the still, which is its last frame with a see-through background. The
-   clip has a black background of its own, so it is masked with the still's
-   silhouette: the headline shows round the hand while the clip plays, and
-   nothing jumps when the still takes over. */
+/* The intro clip (made with Seedance 2.5, then cut out frame by frame so
+   everything round the hand and phone is see-through) plays first, then
+   hands over to the still, which is its last frame. Browsers that cannot
+   show a see-through WebM get the still, tipping up into place. */
 .hero__video {
     position: absolute;
     inset: 0 0 auto;
-    -webkit-mask: url('../img/hero-phone.webp') 0 0 / 100% auto no-repeat;
-    mask: url('../img/hero-phone.webp') 0 0 / 100% auto no-repeat;
     transition: opacity var(--dur-long) var(--ease-out);
 }
 
+.hero__stage.is-loading .hero__phone,
 .hero__stage.is-playing .hero__phone {
     visibility: hidden;
 }
@@ -698,7 +843,252 @@ button.primary {
 
 form.card.scanner {
     max-width: 46rem;
-    border-color: var(--color-rule-strong);
+    margin-bottom: 0;
+}
+
+.scanner-zone {
+    padding: var(--space-5) 0;
+}
+
+.scanner textarea {
+    background: var(--color-well);
+}
+
+/* "Check message": rebuilt from the 21st.dev "Shiny Button" (hyperiux).
+   A black pill whose border is a turning conic gradient, a field of tiny
+   dots lit by the same sweep, and a slow shimmer inside. On hover the
+   sweep widens and speeds up and the inside glows. Brand blue in place
+   of the original orange. */
+@property --shiny-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@property --shiny-offset {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@property --shiny-percent {
+    syntax: "<percentage>";
+    initial-value: 5%;
+    inherits: false;
+}
+
+@property --shiny-shine {
+    syntax: "<color>";
+    initial-value: white;
+    inherits: false;
+}
+
+.shiny {
+    --shiny-fill: var(--color-paper);
+    --shiny-inset: var(--color-shiny-inset);
+    --shiny-accent: var(--color-accent);
+    --shiny-accent-soft: var(--color-accent-text);
+    --shiny-animation: shiny-angle linear infinite;
+    --shiny-duration: 3s;
+    --shiny-shadow: 2px;
+    --shiny-ease: 800ms cubic-bezier(0.25, 1, 0.5, 1);
+
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 19rem);
+    min-height: 3.5rem;
+    margin: var(--space-5) auto 0;
+    padding: 1.1rem 2.5rem;
+    font-family: var(--font-body);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-ink);
+    cursor: pointer;
+    outline-offset: 4px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background:
+        linear-gradient(var(--shiny-fill), var(--shiny-fill)) padding-box,
+        conic-gradient(
+            from calc(var(--shiny-angle) - var(--shiny-offset)),
+            transparent,
+            var(--shiny-accent) var(--shiny-percent),
+            var(--shiny-shine) calc(var(--shiny-percent) * 2),
+            var(--shiny-accent) calc(var(--shiny-percent) * 3),
+            transparent calc(var(--shiny-percent) * 4)
+        ) border-box;
+    box-shadow: inset 0 0 0 1px var(--shiny-inset);
+    transition: var(--shiny-ease);
+    transition-property: --shiny-offset, --shiny-percent, --shiny-shine;
+}
+
+.shiny::before,
+.shiny::after,
+.shiny span::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    z-index: -1;
+}
+
+.shiny:active {
+    translate: 0 1px;
+}
+
+/* The dots, lit only where the sweep is. */
+.shiny::before {
+    --size: calc(100% - var(--shiny-shadow) * 3);
+    --position: 2px;
+    --space: calc(var(--position) * 2);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(circle at var(--position) var(--position),
+        white calc(var(--position) / 4), transparent 0) padding-box;
+    background-size: var(--space) var(--space);
+    background-repeat: space;
+    -webkit-mask-image: conic-gradient(from calc(var(--shiny-angle) + 45deg), black, transparent 10% 90%, black);
+    mask-image: conic-gradient(from calc(var(--shiny-angle) + 45deg), black, transparent 10% 90%, black);
+    border-radius: inherit;
+    opacity: 0.4;
+}
+
+/* The shimmer. */
+.shiny::after {
+    --shiny-animation: shiny-shimmer linear infinite;
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(-50deg, transparent, var(--shiny-accent), transparent);
+    -webkit-mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+    mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+    opacity: 0.6;
+}
+
+.shiny span {
+    z-index: 1;
+}
+
+/* The glow that breathes inside on hover. */
+.shiny span::before {
+    --size: calc(100% + 1rem);
+    width: var(--size);
+    height: var(--size);
+    box-shadow: inset 0 -1ex 2rem 4px var(--shiny-accent);
+    opacity: 0;
+    transition: opacity var(--shiny-ease);
+    animation: calc(var(--shiny-duration) * 1.5) shiny-breathe linear infinite;
+}
+
+.shiny,
+.shiny::before,
+.shiny::after {
+    animation:
+        var(--shiny-animation) var(--shiny-duration),
+        var(--shiny-animation) calc(var(--shiny-duration) / 0.4) reverse paused;
+    animation-composition: add;
+}
+
+.shiny:is(:hover, :focus-visible) {
+    --shiny-percent: 20%;
+    --shiny-offset: 95deg;
+    --shiny-shine: var(--shiny-accent-soft);
+}
+
+.shiny:is(:hover, :focus-visible),
+.shiny:is(:hover, :focus-visible)::before,
+.shiny:is(:hover, :focus-visible)::after {
+    animation-play-state: running;
+}
+
+.shiny:is(:hover, :focus-visible) span::before {
+    opacity: 1;
+}
+
+@keyframes shiny-angle {
+    to { --shiny-angle: 360deg; }
+}
+
+@keyframes shiny-shimmer {
+    to { rotate: 360deg; }
+}
+
+@keyframes shiny-breathe {
+    from, to { scale: 1; }
+    50% { scale: 1.2; }
+}
+
+/* "Scammers count on you acting fast": the words light up one by one as
+   the paragraph scrolls past, as on the Dusk template. */
+.statement {
+    max-width: 52rem;
+    margin: var(--space-8) auto;
+    padding: var(--space-6) 0;
+}
+
+.statement__text {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+    line-height: 1.25;
+    color: var(--color-ink);
+    text-wrap: pretty;
+}
+
+.js-scroll-words .word {
+    color: var(--color-ink);
+    opacity: calc(0.22 + var(--lit, 0) * 0.78);
+}
+
+/* "What SafeCedi looks for": the list item nearest the middle of the
+   screen is lit, as on the Dusk template's "What do you want" list. */
+.tricks {
+    max-width: 46rem;
+    margin: var(--space-8) auto;
+    text-align: center;
+}
+
+.tricks__kicker {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-5);
+}
+
+.tricks__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tricks__list li {
+    font-family: var(--font-head);
+    font-size: clamp(1.35rem, 3.4vw, 2.25rem);
+    line-height: 1.3;
+    padding: var(--space-1) 0;
+    color: var(--color-ink);
+    transition: color var(--dur-long) var(--ease-out), scale var(--dur-long) var(--ease-out);
+}
+
+.js-tricks-on .tricks__list li {
+    color: var(--color-muted);
+    scale: 0.94;
+}
+
+.js-tricks-on .tricks__list li.is-active {
+    color: var(--color-ink);
+    scale: 1;
+}
+
+.tricks__foot {
+    color: var(--color-ink-2);
+    margin: var(--space-5) auto 0;
+    max-width: 30rem;
 }
 
 .scanner__head {
@@ -1079,9 +1469,9 @@ form.card.scanner {
     margin: 0 0 var(--space-4);
 }
 
-/* Staggered card grid, rebuilt from the 21st.dev "testimonials-3"
-   component (staggered testimonial cards with quote icons, avatars and
-   decorative corner marks). Cards keep reading order left to right; every
+/* Staggered card grid, from the 21st.dev "testimonials-3" component
+   (staggered cards with quote icons and avatars); the cards themselves
+   are the glass cards above. Cards keep reading order left to right; every
    middle column is dropped by half a card's padding to stagger the rows. */
 .wall-grid {
     --stagger: var(--space-7);
@@ -1102,35 +1492,6 @@ form.card.scanner {
     gap: var(--space-4);
     color: var(--color-ink);
     padding: var(--space-6) var(--space-5) var(--space-5);
-    background: var(--color-paper-2);
-    border: 1px solid var(--color-rule);
-}
-
-/* The corner marks: a small plus on each corner, drawn with eight thin
-   gradients so they take their colour from a token. They turn blue when
-   the card is hovered. */
-.wall-card::before {
-    --mark: var(--color-rule-strong);
-    --arm: 13px;
-    --mid: 6px;
-    content: "";
-    position: absolute;
-    inset: -7px;
-    pointer-events: none;
-    background:
-        linear-gradient(var(--mark), var(--mark)) 0 var(--mid) / var(--arm) 1px,
-        linear-gradient(var(--mark), var(--mark)) var(--mid) 0 / 1px var(--arm),
-        linear-gradient(var(--mark), var(--mark)) 100% var(--mid) / var(--arm) 1px,
-        linear-gradient(var(--mark), var(--mark)) calc(100% - var(--mid)) 0 / 1px var(--arm),
-        linear-gradient(var(--mark), var(--mark)) 0 calc(100% - var(--mid)) / var(--arm) 1px,
-        linear-gradient(var(--mark), var(--mark)) var(--mid) 100% / 1px var(--arm),
-        linear-gradient(var(--mark), var(--mark)) 100% calc(100% - var(--mid)) / var(--arm) 1px,
-        linear-gradient(var(--mark), var(--mark)) calc(100% - var(--mid)) 100% / 1px var(--arm);
-    background-repeat: no-repeat;
-}
-
-.wall-card:hover::before {
-    --mark: var(--color-accent-text);
 }
 
 .wall-card__quote {
@@ -1174,7 +1535,7 @@ form.card.scanner {
     gap: var(--space-3);
     margin-top: auto;
     padding-top: var(--space-4);
-    border-top: 1px solid var(--color-rule);
+    border-top: 1px solid var(--color-glass-edge);
 }
 
 .wall-card__avatar {
@@ -1187,7 +1548,7 @@ form.card.scanner {
     overflow: hidden;
     color: var(--color-ink);
     background: var(--color-paper-3);
-    box-shadow: 0 0 0 2px var(--color-paper-2), 0 0 0 3px var(--band, var(--color-rule-strong));
+    box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 3px var(--band, var(--color-rule-strong));
 }
 
 .wall-card__avatar svg {
@@ -1256,9 +1617,6 @@ form.card.scanner {
 .stat {
     margin: 0;
     padding: var(--space-5);
-    background: var(--color-paper-2);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-lg);
 }
 
 .stat__label {
@@ -1285,8 +1643,8 @@ form.card.scanner {
 }
 
 .stat--lead {
+    --glass-tint: var(--color-accent-soft);
     border-color: var(--color-accent);
-    background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), var(--color-paper-2);
 }
 
 .dash-grid {
@@ -1551,6 +1909,43 @@ form.card.scanner {
     transform: none;
 }
 
+/* Scroll reveals, after the Dusk template: each block rises a little out
+   of a blur as it comes into view, one after another within its group.
+   Uses translate and scale, not transform, so the wall's staggered
+   columns (which use transform) keep their offset. */
+.js-reveal {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 2.5rem;
+    scale: 0.97;
+    transition:
+        opacity 900ms var(--ease-out),
+        filter 900ms var(--ease-out),
+        translate 1200ms var(--ease-expo),
+        scale 1200ms var(--ease-expo),
+        --glare var(--dur-long) var(--ease-out);
+    transition-delay: calc(var(--ri, 0) * 90ms);
+}
+
+.js-reveal.is-in {
+    opacity: 1;
+    filter: none;
+    translate: none;
+    scale: none;
+}
+
+/* The home headline drifts up and fades as the page scrolls, and the
+   phone rises a little faster than it, like the reference page. JS sets
+   --hs from 0 (top) to 1 (hero scrolled away). */
+.hero__title {
+    translate: 0 calc(var(--hs, 0) * 5rem);
+    opacity: calc(1 - var(--hs, 0) * 0.85);
+}
+
+.hero__stage {
+    translate: 0 calc(var(--hs, 0) * -1.5rem);
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -1562,6 +1957,7 @@ form.card.scanner {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }
 

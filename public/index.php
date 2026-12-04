@@ -29,14 +29,17 @@ require APP_ROOT . '/templates/header.php';
     <span class="hero__line">Keep Your Cedis</span>
   </h1>
   <div class="hero__stage">
-    <video class="hero__video" src="assets/img/hero-phone.mp4" width="600" height="784"
-      muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden></video>
+    <video class="hero__video" width="600" height="784" muted playsinline preload="none"
+      aria-hidden="true" tabindex="-1" hidden>
+      <source src="assets/img/hero-phone.webm" type="video/webm; codecs=vp9">
+    </video>
     <img class="hero__phone" src="assets/img/hero-phone.webp" width="1000" height="1308" fetchpriority="high"
       alt="A hand holding a phone. On screen, a text from NCA says the SIM will be blocked within 24 hours unless you click http://nca-simverify.top/gh to update your details.">
   </div>
   <p class="lede">Got a text like this? Paste it below. SafeCedi marks the parts that look like a scam and tells you why. No account needed.</p>
 </section>
 
+<div class="scanner-zone glow-field">
 <form class="card scanner" method="post" action="check.php">
   <?= csrf_field() ?>
   <div class="scanner__head">
@@ -46,8 +49,30 @@ require APP_ROOT . '/templates/header.php';
   <textarea id="message" name="message" required maxlength="<?= MESSAGE_MAX_LENGTH ?>"
     placeholder="e.g. Dear customer, your MoMo wallet will be blocked in 24 hours. Dial *170# and enter your PIN to verify."></textarea>
   <p class="hint">Up to <?= number_format(MESSAGE_MAX_LENGTH) ?> characters. Don’t paste your own PIN or password.</p>
-  <button class="primary" type="submit">Check message</button>
+  <button class="shiny" type="submit"><span>Check message</span></button>
 </form>
+</div>
+
+<section class="statement" aria-label="Why check first">
+  <p class="statement__text js-scroll-words">Scammers count on you acting fast. SafeCedi slows the message down, reads every line and points to the tricks hiding in it, so you can decide with a clear head.</p>
+</section>
+
+<section class="tricks" aria-labelledby="tricks-title">
+  <h2 id="tricks-title" class="tricks__kicker">What SafeCedi looks for</h2>
+  <ul class="tricks__list js-tricks">
+    <li>Rushing you to act now</li>
+    <li>Saying your SIM or wallet will be blocked</li>
+    <li>Asking for your PIN or a code</li>
+    <li>Telling you to dial a short code</li>
+    <li>Money “sent to you by mistake”</li>
+    <li>A prize you never entered for</li>
+    <li>Posing as MTN, Telecel or the police</li>
+    <li>Pushing you to update your account</li>
+    <li>Asking you to click a link</li>
+    <li>A fee before you can be paid</li>
+  </ul>
+  <p class="tricks__foot">Each one adds to the score, and the result shows you which ones it found and where.</p>
+</section>
 
 <?php if ($recent): ?>
 <section class="recent" aria-labelledby="recent-title">
@@ -55,7 +80,7 @@ require APP_ROOT . '/templates/header.php';
     <h2 id="recent-title" class="js-blur-in">Recently flagged</h2>
     <a class="text-link" href="wall.php">See the whole scam wall</a>
   </div>
-  <div class="wall-grid wall-grid--three">
+  <div class="wall-grid wall-grid--three glow-field">
     <?php foreach ($recent as $row): ?>
       <?php require APP_ROOT . '/templates/wall-card.php'; ?>
     <?php endforeach; ?>

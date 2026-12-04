@@ -87,7 +87,7 @@ require APP_ROOT . '/templates/header.php';
 <?php else: ?>
   <p class="wall-count"><?= e(plural($total, 'flagged message')) ?><?= $pages > 1 ? ', page ' . $page . ' of ' . $pages : '' ?></p>
 
-  <div class="wall-grid">
+  <div class="wall-grid glow-field">
     <?php foreach ($rows as $row): ?>
       <?php require APP_ROOT . '/templates/wall-card.php'; ?>
     <?php endforeach; ?>
