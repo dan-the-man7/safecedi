@@ -104,6 +104,29 @@ function save_check(
                     $url['host'] ?? '',
                 ]
             );
+
+            // One url_resolutions row per redirect hop (M3's RedirectResolver
+            // shape): the audit trail that shows the SSRF guard checked every
+            // hop. Written here rather than through ResolutionStore::save(),
+            // whose own commit would end this transaction early.
+            $urlId = (int) db_insert_id();
+            foreach ($url['resolution']['hops'] ?? [] as $hop) {
+                db_run(
+                    'INSERT INTO url_resolutions
+                       (url_id, hop_number, hop_url, hop_host, resolved_ip, status_code, refused, refused_reason)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [
+                        $urlId,
+                        (int) $hop['hop_number'],
+                        mb_substr((string) $hop['url'], 0, 2048),
+                        mb_substr((string) $hop['host'], 0, 255),
+                        $hop['resolved_ip'],
+                        $hop['status_code'],
+                        !empty($hop['refused']) ? 1 : 0,
+                        $hop['refused_reason'],
+                    ]
+                );
+            }
         }
 
         db_run(

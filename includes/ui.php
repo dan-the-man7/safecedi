@@ -141,6 +141,12 @@ function rule_explanation(string $code): array
             'Names like brand-verify-gh are made up to look official. Real companies use their own name.'],
         'LINK_INSECURE_HTTP' => ['Link is not secure', 'not secure',
             'An http:// link sends what you type in the open. Real payment pages use https.'],
+        'LINK_REDIRECT_CHAIN' => ['Link bounces through several redirects', 'many redirects',
+            'Real sites link straight to the page. Hopping through several addresses is how scammers hide the last one.'],
+        'LINK_REDIRECT_CROSS_DOMAIN' => ['Link ends up on a different site', 'goes elsewhere',
+            'The address you can see is not where you land. The page that opens belongs to someone else.'],
+        'LINK_REDIRECT_REFUSED' => ['Link points at a blocked address', 'blocked address',
+            'Following the link led to a private or unsafe address, so SafeCedi refused to open it.'],
         'REP_SAFEBROWSING' => ['Google has flagged this site', 'flagged by Google',
             'Google Safe Browsing lists this site as dangerous.'],
         'REP_CROWD' => ['Reported by trusted users', 'reported by users',
@@ -157,6 +163,49 @@ function rule_explanation(string $code): array
     }
 
     return ['label' => $code, 'note' => strtolower($code), 'why' => 'A rule matched this part of the message.'];
+}
+
+
+/**
+ * One plain sentence about where a link went when SafeCedi followed it.
+ * $res is one RedirectResolver::resolve() result (M3, engine/redirect_resolver.php).
+ */
+function link_trail_note(array $res): string
+{
+    $hops  = $res['hops'] ?? [];
+    $last  = $hops === [] ? [] : $hops[count($hops) - 1];
+    $first = (string) ($res['initial_host'] ?? '');
+    $final = (string) ($res['final_host'] ?? '');
+    $redirects = max(0, count($hops) - 1);
+
+    if (!empty($res['refused'])) {
+        $why = match ((string) ($res['error'] ?? '')) {
+            'blocked_address'      => 'it points to a private or internal address',
+            'scheme_not_allowed'   => 'it is not a normal web link',
+            'port_not_allowed'     => 'it uses an unusual port',
+            'userinfo_not_allowed' => 'it hides the real address behind an @ sign',
+            'numeric_host_form'    => 'the address is written as a number',
+            'unresolvable'         => 'its address could not be found',
+            default                => 'the address is broken',
+        };
+        $where = count($hops) > 1 ? 'Redirects to ' . (($last['host'] ?? '') ?: 'another address') . ', which' : 'This link';
+        return $where . ' was not opened because ' . $why . '.';
+    }
+    if (!empty($res['loop'])) {
+        return 'Goes round in a loop of redirects.';
+    }
+    if (!empty($res['truncated'])) {
+        return 'Stopped after ' . count($hops) . ' redirects. It was heading to ' . ($final ?: 'another site') . '.';
+    }
+    if (!empty($res['unreachable'])) {
+        return ($res['error'] ?? '') === 'time_budget' || ($res['error'] ?? '') === 'timeout'
+            ? 'Ran out of time following this link.'
+            : 'Could not reach ' . ($final ?: $first ?: 'this site') . '.';
+    }
+    if ($redirects === 0 || $final === $first) {
+        return 'Opens ' . $final . ' directly, with no redirects.';
+    }
+    return 'Redirects ' . plural($redirects, 'time') . ' and ends at ' . $final . '.';
 }
 
 

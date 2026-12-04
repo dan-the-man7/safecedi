@@ -1552,6 +1552,62 @@ form.card.scanner {
 }
 
 
+/* Where the links go: one card per followed link, hops in order. */
+.trails {
+    list-style: none;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+}
+
+.trail {
+    border: 1px solid var(--color-glass-edge);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+}
+
+.trail__link {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.trail__hops {
+    margin: 0 0 var(--space-2);
+    padding-left: var(--space-6);
+    font-size: var(--text-sm);
+}
+
+.trail__hop {
+    margin: 0 0 var(--space-1);
+}
+
+.trail__host {
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.trail__status {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    margin-left: var(--space-2);
+}
+
+.trail__hop.is-refused .trail__status {
+    background: var(--color-dangerous);
+    color: var(--color-dangerous-ink);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-2);
+}
+
+.trail__note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+}
+
 /* --- Scam wall ----------------------------------------------------------- */
 
 .wall-filters {

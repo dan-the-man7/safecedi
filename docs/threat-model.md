@@ -48,6 +48,8 @@ Two things make it a target:
 
 > **(M1 review)** The guard returns a `reason` but does not log anything itself. Whoever writes the link resolver (M3, Phase 03) must call `app_log('warning', 'ssrf_refused', [...])` on every refusal, or test TC15 can't pass.
 
+`engine/redirect_resolver.php` (M3): `RedirectResolver::resolve()` follows a link one request at a time. cURL never follows redirects itself; each `Location` goes back through `SsrfGuard::check()`, each request is pinned to the checked IP with `CURLOPT_RESOLVE`, and it stops after 5 hops, 5 seconds and 256 KB per request. `evaluate_with_links()` in `engine/evaluate.php` follows only the first 3 links in a message, stops sending requests after 8 seconds in total, and logs every refusal to `storage/logs/app.log` as `ssrf_refused` (host and reason only). `save_check()` writes every hop, refused or not, to `url_resolutions`.
+
 SSRF is the headline risk in the project plan.
 
 ### Threat 2: SQL injection
