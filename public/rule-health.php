@@ -70,7 +70,7 @@ $description = 'How often each SafeCedi rule fires, and how often people say it 
 require APP_ROOT . '/templates/header.php';
 ?>
 <header class="page-head">
-  <h1>Rule health</h1>
+  <h1 class="js-blur-in">Rule health</h1>
   <p>Which rules fire most, and how often people said the verdict was wrong. The detector grading itself, in public.</p>
 </header>
 

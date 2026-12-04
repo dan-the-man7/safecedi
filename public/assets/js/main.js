@@ -12,6 +12,85 @@ $(function () {
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
+    /* --- Headlines that write themselves in out of a blur ----------------- */
+
+    // Split each .js-blur-in heading into words, keeping any inner spans (the
+    // hero's two lines), and number the words so CSS can stagger them. The
+    // full sentence goes on aria-label, so a screen reader still hears one
+    // heading rather than a string of separate words.
+    var splitWords = function (el) {
+        var count = 0;
+        var walk = function (node) {
+            $(node).contents().each(function () {
+                if (this.nodeType === 3) {
+                    var parts = this.nodeValue.split(/(\s+)/);
+                    var frag = document.createDocumentFragment();
+                    parts.forEach(function (part) {
+                        if (part === '') { return; }
+                        if (/^\s+$/.test(part)) {
+                            frag.appendChild(document.createTextNode(' '));
+                        } else {
+                            var span = document.createElement('span');
+                            span.className = 'word';
+                            span.setAttribute('aria-hidden', 'true');
+                            span.style.setProperty('--i', count++);
+                            span.textContent = part;
+                            frag.appendChild(span);
+                        }
+                    });
+                    this.parentNode.replaceChild(frag, this);
+                } else if (this.nodeType === 1) {
+                    walk(this);
+                }
+            });
+        };
+        el.setAttribute('aria-label', $.trim($(el).text()).replace(/\s+/g, ' '));
+        walk(el);
+    };
+
+    var $blur = $('.js-blur-in');
+    if ($blur.length && !reduceMotion && 'IntersectionObserver' in window) {
+        $blur.each(function () { splitWords(this); });
+        document.body.getBoundingClientRect(); // apply the blurred start state first
+
+        var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    $(entry.target).addClass('is-in');
+                    seen.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -10% 0px' });
+        $blur.each(function () { seen.observe(this); });
+    } else {
+        $blur.removeClass('js-blur-in');
+    }
+
+
+    /* --- Home: the hand raising the phone --------------------------------- */
+
+    // With the intro clip: play it once, then swap to the still (the clip's
+    // last frame with a see-through background, so it can overlap the
+    // headline). Without the clip, the still itself tips up into place.
+    var $stage = $('.hero__stage');
+    if ($stage.length && !reduceMotion) {
+        var video = $stage.find('.hero__video')[0];
+        var finish = function () { $stage.removeClass('is-playing').addClass('is-done'); };
+
+        if (video && video.play) {
+            video.hidden = false;
+            $stage.addClass('is-playing');
+            $(video).on('ended error', finish);
+            var played = video.play();
+            if (played && played.catch) { played.catch(finish); }
+        } else {
+            $stage.addClass('js-hero');
+            $stage[0].getBoundingClientRect();
+            setTimeout(function () { $stage.addClass('is-in'); }, 30);
+        }
+    }
+
+
     /* --- Home: paste an example scam -------------------------------------- */
 
     var $example = $('.js-example');

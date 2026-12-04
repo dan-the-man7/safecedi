@@ -24,8 +24,17 @@ $mainClass = 'container--home';
 require APP_ROOT . '/templates/header.php';
 ?>
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">Got a message you’re not sure about?</h1>
-  <p class="lede">Paste it below. SafeCedi shows which parts look like a scam, and why. No account needed.</p>
+  <h1 id="hero-title" class="hero__title js-blur-in">
+    <span class="hero__line">Check It First,</span>
+    <span class="hero__line">Keep Your Cedis</span>
+  </h1>
+  <div class="hero__stage">
+    <video class="hero__video" src="assets/img/hero-phone.mp4" width="600" height="784"
+      muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden></video>
+    <img class="hero__phone" src="assets/img/hero-phone.webp" width="1000" height="1308" fetchpriority="high"
+      alt="A hand holding a phone. On screen, a text from NCA says the SIM will be blocked within 24 hours unless you click http://nca-simverify.top/gh to update your details.">
+  </div>
+  <p class="lede">Got a text like this? Paste it below. SafeCedi marks the parts that look like a scam and tells you why. No account needed.</p>
 </section>
 
 <form class="card scanner" method="post" action="check.php">
@@ -43,18 +52,12 @@ require APP_ROOT . '/templates/header.php';
 <?php if ($recent): ?>
 <section class="recent" aria-labelledby="recent-title">
   <div class="section-head">
-    <h2 id="recent-title">Recently flagged</h2>
+    <h2 id="recent-title" class="js-blur-in">Recently flagged</h2>
     <a class="text-link" href="wall.php">See the whole scam wall</a>
   </div>
-  <div class="recent__grid">
-    <?php foreach ($recent as $row): $band = band_ui($row['band']); ?>
-      <article class="wall-card">
-        <p class="wall-card__meta">
-          <span class="risk-band risk-band--<?= e($band['slug']) ?>"><?= e($band['label']) ?></span>
-          <span class="wall-card__time"><?= e(time_ago($row['submitted_at'])) ?></span>
-        </p>
-        <p class="wall-card__text wall-card__text--clamp"><?= e($row['raw_text']) ?></p>
-      </article>
+  <div class="wall-grid wall-grid--three">
+    <?php foreach ($recent as $row): ?>
+      <?php require APP_ROOT . '/templates/wall-card.php'; ?>
     <?php endforeach; ?>
   </div>
 </section>

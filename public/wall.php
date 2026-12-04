@@ -50,7 +50,7 @@ $description = 'Recent messages SafeCedi flagged as suspicious or dangerous, so 
 require APP_ROOT . '/templates/header.php';
 ?>
 <header class="page-head">
-  <h1>Scam wall</h1>
+  <h1 class="js-blur-in">Scam wall</h1>
   <p>Messages people checked that SafeCedi flagged. If one of these lands on your phone, you have already seen how it ends.</p>
 </header>
 
@@ -88,17 +88,8 @@ require APP_ROOT . '/templates/header.php';
   <p class="wall-count"><?= e(plural($total, 'flagged message')) ?><?= $pages > 1 ? ', page ' . $page . ' of ' . $pages : '' ?></p>
 
   <div class="wall-grid">
-    <?php foreach ($rows as $row): $b = band_ui($row['band']); ?>
-      <article class="wall-card">
-        <p class="wall-card__meta">
-          <span class="risk-band risk-band--<?= e($b['slug']) ?>"><?= e($b['label']) ?></span>
-          <span class="wall-card__score">Score <?= (int) round((float) $row['score']) ?></span>
-        </p>
-        <p class="wall-card__text wall-card__text--clamp"><?= e($row['raw_text']) ?></p>
-        <p class="wall-card__foot">
-          <time datetime="<?= e(date('c', strtotime($row['submitted_at']))) ?>"><?= e(time_ago($row['submitted_at'])) ?></time>
-        </p>
-      </article>
+    <?php foreach ($rows as $row): ?>
+      <?php require APP_ROOT . '/templates/wall-card.php'; ?>
     <?php endforeach; ?>
   </div>
 
