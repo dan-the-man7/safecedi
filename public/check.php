@@ -53,7 +53,7 @@ $viewer = current_user();
 if ($result !== null) {
     require_once APP_ROOT . '/includes/queries.php';
     try {
-        save_check(
+        $submissionId = save_check(
             $text,
             $result,
             $result['urls'] ?? [],                // links, each with its redirect chain
@@ -61,6 +61,13 @@ if ($result !== null) {
             null,                                 // sender number: no form field yet
             client_ip_hash()
         );
+        // Let this visitor say whether the verdict was right, once
+        // (public/feedback.php). Only the last 20 stay open per session.
+        $verdictId = verdict_id_for_submission($submissionId);
+        if ($verdictId !== null) {
+            $_SESSION['feedback_open'][$verdictId] = true;
+            $_SESSION['feedback_open'] = array_slice($_SESSION['feedback_open'], -20, null, true);
+        }
     } catch (Throwable $e) {
         app_log('error', 'Could not save check', [
             'error' => $e->getMessage(),
@@ -169,6 +176,19 @@ require APP_ROOT . '/templates/header.php';
     </section>
 
   </div>
+<?php endif; ?>
+
+<?php if (!empty($verdictId)): ?>
+  <form class="feedback js-feedback" method="post" action="feedback.php" aria-labelledby="feedback-title">
+    <?= csrf_field() ?>
+    <input type="hidden" name="verdict_id" value="<?= (int) $verdictId ?>">
+    <p id="feedback-title" class="feedback__q">Was this result right?</p>
+    <div class="feedback__actions">
+      <button type="submit" name="was_wrong" value="0" class="button-secondary">Yes, it was right</button>
+      <button type="submit" name="was_wrong" value="1" class="button-secondary">No, it was wrong</button>
+    </div>
+    <p class="hint">A "wrong" answer counts against each rule that fired, on the <a href="rule-health.php">rule-health</a> page.</p>
+  </form>
 <?php endif; ?>
 
 <div class="result__after">

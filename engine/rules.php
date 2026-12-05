@@ -57,7 +57,7 @@ final class Rules
             // ---------- Asking for secrets ----------
             [
                 'code' => 'LANG_PIN_REQUEST', 'category' => 'language', 'weight' => 35, 'active' => true,
-                'pattern' => '~\b(?:send|share|give|provide|reply\s+with|tell|confirm|verify)\b[^.]{0,30}?\b(?:pin|password|otp|passcode|one[- ]time\s+(?:code|password)|verification\s+code|secret\s+code)\b~iu',
+                'pattern' => '~\b(?:send|share|give|provide|reply\s+with|tell|confirm|verify)\b[^.]{0,30}?\b(?:pin|password|otp|passcode|one[- ]time\s+(?:code|password)|verification\s+code|secret\s+code|\d\s*-?\s*digits?\s+code)\b~iu',
                 'exclude' => $neg,
             ],
             [
@@ -67,13 +67,15 @@ final class Rules
             ],
             [
                 'code' => 'LANG_CODE_RELAY', 'category' => 'language', 'weight' => 30, 'active' => true,
-                'pattern' => '~\b(?:tell|send|give|read\s+out|forward|share)\b[^.]{0,40}?\bcode\b[^.]{0,30}?\b(?:you|we)\s+(?:receive|get|got|received)\b|\bcode\b[^.]{0,40}?\bby\s+mistake\b~iu',
+                'pattern' => '~\b(?:tell|send|give|read\s+out|forward|share)\b[^.]{0,40}?\bcode\b[^.]{0,30}?\b(?:(?:you|we)\s+(?:receive|get|got|received)|(?:we|i)\s+(?:just\s+)?(?:sent|texted))\b|\bcode\b[^.]{0,40}?\bby\s+mistake\b~iu',
                 'exclude' => $neg,
             ],
             [
                 'code' => 'LANG_DIAL_CODE', 'category' => 'language', 'weight' => 5, 'active' => true,
                 // Weak on purpose: real operators say "Dial *170#" constantly.
-                'pattern' => '~\*\d{2,4}[*\d]*#~iu',
+                // The digits after the first * may be a number written with spaces or
+                // masked ("*713*55*055 XXX XXXX#"), so any short run is allowed.
+                'pattern' => '~\*\d{2,4}(?:\*[\w\[\] ]{1,20})*#~iu',
             ],
             [
                 'code' => 'LANG_DIAL_INSTRUCTION', 'category' => 'language', 'weight' => 20, 'active' => true,
@@ -118,7 +120,7 @@ final class Rules
             ],
             [
                 'code' => 'LANG_LOAN_OFFER', 'category' => 'language', 'weight' => 15, 'active' => true,
-                'pattern' => '~\b(?:pre-?approved|no\s+collateral|instant\s+loan|quick\s+loan|loan\s+(?:is\s+)?(?:approved|ready)|loan\s+will\s+be\s+credited)\b~iu',
+                'pattern' => '~\b(?:pre-?approved|no\s+collateral|instant\s+loan|quick\s+loan|loan\b[^.]{0,25}?\b(?:is\s+)?(?:approved|ready)\b|loan\s+will\s+be\s+credited)\b~iu',
             ],
 
             // ---------- Account / KYC pretexts ----------
