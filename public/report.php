@@ -50,6 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['reported_value'] = 'That is too long. Keep it under 255 characters.';
     } elseif ($type === 'number' && !preg_match('/^\+?[0-9][0-9 ()-]{5,}$/', $value)) {
         $errors['reported_value'] = 'That does not look like a phone number.';
+    } elseif ($type === 'number') {
+        $value = normalise_reported_number($value);
     } elseif ($type === 'host') {
         $value = normalise_reported_host($value);
         if ($value === '') {
@@ -78,6 +80,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+/**
+ * One spelling per phone number, so "024 412 3456", "0244123456" and
+ * "+233 24 412 3456" are counted as the same number by the queue's
+ * "approved before" count and by M3's crowd signal. Ghana numbers become
+ * 0XXXXXXXXX; anything else keeps its digits and a leading +.
+ */
+function normalise_reported_number(string $input): string
+{
+    $plus   = str_starts_with(ltrim($input), '+');
+    $digits = preg_replace('/\D+/', '', $input) ?? '';
+
+    if (str_starts_with($digits, '233') && strlen($digits) === 12) {
+        return '0' . substr($digits, 3);
+    }
+    return ($plus ? '+' : '') . $digits;
+}
+
 
 /**
  * Turns whatever someone pasted into a bare hostname.
@@ -123,19 +143,17 @@ require APP_ROOT . '/templates/header.php';
 </header>
 
 <?php if ($saved): ?>
-  <div class="empty-state" role="status">
+  <div class="flash flash-success" role="status">
     <p><strong>Thanks, that is with the moderators.</strong></p>
     <p>It will not appear anywhere until one of them approves it. You can <a href="report.php">report something else</a> or <a href="wall.php">look at the wall</a>.</p>
   </div>
 <?php else: ?>
 
   <?php if (isset($errors['form'])): ?>
-    <div class="empty-state" role="alert">
-      <p><strong><?= e($errors['form']) ?></strong></p>
-    </div>
+    <div class="flash flash-error" role="alert"><?= e($errors['form']) ?></div>
   <?php endif; ?>
 
-  <form method="post" action="report.php" class="report-form">
+  <form method="post" action="report.php" class="card report-form" novalidate>
     <?= csrf_field() ?>
 
     <div>
@@ -169,10 +187,10 @@ require APP_ROOT . '/templates/header.php';
       <?php endif; ?>
     </div>
 
-    <button type="submit" class="button-primary">Send report</button>
+    <button type="submit" class="primary">Send report</button>
   </form>
 
-  <p class="form-footnote">Do not include anyone's full name, ID number or bank details. We only need the number or the link.</p>
+  <p class="hint">Do not include anyone's full name, ID number or bank details. We only need the number or the link.</p>
 
 <?php endif; ?>
 <?php require APP_ROOT . '/templates/footer.php'; ?>

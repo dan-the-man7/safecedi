@@ -250,16 +250,20 @@ function vote_on_report(int $reportId, int $userId, bool $agrees): void
 
 
 /**
- * Moderate a report.
+ * Moderate a report. Only a pending report can be ruled on, so when two
+ * moderators act on the same one the first decision stands.
+ *
+ * @return bool true if this call made the decision
  */
-function review_report(int $reportId, int $moderatorId, string $decision): void
+function review_report(int $reportId, int $moderatorId, string $decision): bool
 {
-    db_run(
-        'UPDATE reports
+    $stmt = db_run(
+        "UPDATE reports
             SET status = ?, reviewed_by = ?, reviewed_at = NOW()
-          WHERE id = ?',
+          WHERE id = ? AND status = 'pending'",
         [$decision, $moderatorId, $reportId]
     );
+    return $stmt->rowCount() === 1;
 }
 
 

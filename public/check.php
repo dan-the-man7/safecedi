@@ -170,6 +170,7 @@ require APP_ROOT . '/templates/header.php';
 
 <div class="result__after">
   <a class="button-secondary" href="index.php">Check another message</a>
+  <a class="button-secondary" href="report.php">Report the number or link</a>
   <p class="hint">Checked as <?= $viewer ? e($viewer['display_name']) : 'an anonymous visitor' ?>.</p>
 </div>
 <?php require APP_ROOT . '/templates/footer.php'; ?>

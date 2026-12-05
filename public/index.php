@@ -63,16 +63,16 @@ require APP_ROOT . '/templates/header.php';
 // The phone stays put while the list scrolls, and its screen changes to
 // the example for the trick nearest the middle of the screen.
 $tricks = [
-    ['Rushing you to act now', 'GH Customs', 'Your package is held at customs awaiting clearance. Pay GHS 85 clearance charge within 48 hours at http://gh-parcel-clear.xyz to avoid it being discarded.'],
-    ['Saying your SIM or wallet will be blocked', 'MoMo', 'Your MoMo wallet has been blocked for suspicious activity. Restore access here: https://momo-restore-gh.xyz/login'],
-    ['Asking for your PIN or a code', 'MoMo Support', 'Hello, this is MoMo support. Your account will be locked today. Kindly share the 6 digit code we just sent you so we can secure it.'],
-    ['Telling you to dial a short code', 'Quick Cash', 'Your loan of GHS 2,000 is ready. Dial *713*55*055 XXX XXXX# and enter your PIN to receive it.'],
-    ['Money “sent to you by mistake”', '055 XXX XXXX', "Please I mistakenly sent GHS 350 to you. It is my child's school fees. Kindly send it back, God bless you."],
-    ['A prize you never entered for', 'MTN Promo', 'Ghana MTN urgent last chance, call now on 055 XXX XXXX to claim your prize of GHS 5,000 in the ongoing promotion.'],
-    ['Posing as MTN, Telecel or the police', 'MTTD Police', "Ghana Police MTTD: unpaid speeding offence on your vehicle. Settle now by sending GHS 250 to the officer's MoMo 055 XXX XXXX to stop your licence being suspended."],
-    ['Pushing you to update your account', 'AT Money', 'AT Money: your account update is pending. Verify your identity at http://atmoney-kyc.click/verify within 2 hours.'],
-    ['Asking you to click a link', 'Ghana Post', 'Ghana Post: your parcel could not be delivered due to an incomplete address. Update delivery details at https://ghpost-redelivery.top/track or it will be returned.'],
-    ['A fee before you can be paid', 'QUICK LOAN', 'QUICK LOAN: you are pre-approved for GHS 5,000, no collateral. Pay GHS 120 activation fee to 055 XXX XXXX and the loan will be credited in 10 minutes.'],
+    ['Manufactured urgency', 'GH Customs', 'Your package is held at customs awaiting clearance. Pay GHS 85 clearance charge within 48 hours at http://gh-parcel-clear.xyz to avoid it being discarded.'],
+    ['Threats to suspend your SIM or wallet', 'MoMo', 'Your MoMo wallet has been blocked for suspicious activity. Restore access here: https://momo-restore-gh.xyz/login'],
+    ['Requests for your PIN or verification code', 'MoMo Support', 'Hello, this is MoMo support. Your account will be locked today. Kindly share the 6 digit code we just sent you so we can secure it.'],
+    ['Instructions to dial a USSD code', 'Quick Cash', 'Your loan of GHS 2,000 is ready. Dial *713*55*055 XXX XXXX# and enter your PIN to receive it.'],
+    ['The mistaken-transfer reversal', '055 XXX XXXX', "Please I mistakenly sent GHS 350 to you. It is my child's school fees. Kindly send it back, God bless you."],
+    ['Unsolicited prize claims', 'MTN Promo', 'Ghana MTN urgent last chance, call now on 055 XXX XXXX to claim your prize of GHS 5,000 in the ongoing promotion.'],
+    ['Impersonation of networks and authorities', 'MTTD Police', "Ghana Police MTTD: unpaid speeding offence on your vehicle. Settle now by sending GHS 250 to the officer's MoMo 055 XXX XXXX to stop your licence being suspended."],
+    ['Fraudulent account-verification demands', 'AT Money', 'AT Money: your account update is pending. Verify your identity at http://atmoney-kyc.click/verify within 2 hours.'],
+    ['Deceptive links to counterfeit sites', 'Ghana Post', 'Ghana Post: your parcel could not be delivered due to an incomplete address. Update delivery details at https://ghpost-redelivery.top/track or it will be returned.'],
+    ['Advance-fee loan offers', 'QUICK LOAN', 'QUICK LOAN: you are pre-approved for GHS 5,000, no collateral. Pay GHS 120 activation fee to 055 XXX XXXX and the loan will be credited in 10 minutes.'],
 ];
 ?>
 <section class="tricks" aria-labelledby="tricks-title">
@@ -94,7 +94,7 @@ $tricks = [
       <?php foreach ($tricks as $i => [$trick, $sender, $text]): ?>
       <img class="tricks__shot<?= $i === 0 ? ' is-active' : '' ?>" data-shot="<?= $i ?>"
         src="assets/img/scenes/scene-<?= sprintf('%02d', $i) ?>.webp" width="1680" height="2520"
-        loading="<?= $i === 0 ? 'eager' : 'lazy' ?>" decoding="async"
+        loading="eager" decoding="async"<?= $i === 0 ? '' : ' fetchpriority="low"' ?>
         alt="<?= e('A hand holding a phone. On screen, a text from ' . $sender . ': “' . $text . '”') ?>">
       <?php endforeach; ?>
     </div>
