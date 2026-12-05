@@ -2107,13 +2107,6 @@ form.card.scanner {
     color: var(--color-ink);
 }
 
-.data-table .rule-code {
-    display: inline-block;
-    margin-top: var(--space-1);
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-}
-
 .rule-code-note {
     color: var(--color-muted);
     font-size: var(--text-xs);
