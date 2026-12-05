@@ -1,10 +1,10 @@
 # Test plan
 
-**Owner: M5 (Security, QA & Evidence).** Phase 01 deliverable, first written 19 Nov 2026. 20 scenarios, including the five deliberate false-positive candidates the build plan asks for. Re-run in full during the Phase 04 regression (Wed 2 Dec).
+**Owner: M5 (Security, QA & Evidence).** Phase 01 deliverable, first written 19 Nov 2026. 21 scenarios: 15 functional and security tests and six false-positive candidates (the build plan asks for at least five). Re-run in full on 5 Dec 2026; results are in the Status column below and in [qa-report.md](qa-report.md).
 
 ## How tests are run and recorded
 
-Each scenario is run against the **live HTTPS site**, not localhost, unless it says otherwise. Results are recorded as:
+Each scenario is meant to be run against the **live HTTPS site**. Results are recorded as:
 
 - **PASS:** behaves as expected
 - **FAIL:** doesn't. Log a bug (below)
@@ -15,42 +15,45 @@ Some scenarios are already automated:
 | Tool | Command | Covers |
 |---|---|---|
 | Auth smoke test | `bash tests/auth_smoke.sh https://YOUR-SITE` | TC10, TC12, TC14, plus login, logout, lockout and registration (31 checks) |
-| M3's engine tests | `php tests/engine_tests.php` | TC08, TC09, TC15 at the guard level (about 30 SSRF cases, offline) |
-| Corpus harness | `php tests/corpus_harness.php` | Precision and recall over the 60-message corpus |
+| Engine, URL and resolver tests | `php tests/engine_tests.php`, `php tests/url_extractor_tests.php`, `php tests/redirect_resolver_tests.php` | TC08, TC09, TC15 (offline, with fake DNS and HTTP) |
+| Corpus harness | `php tests/corpus_harness.php --split=test` | Precision and recall on the 20 held-out corpus rows |
 
-> **(M1 review)** The expected results for TC01–TC05 and FP01–FP05 need to be exact enough to pass or fail, naming the band and the signal. For example, TC03: "band is Suspicious or Dangerous, and `LANG_PIN_REQUEST` is listed with the matched words." M5 should fill these in once M3's PR is merged and the rule codes are final. Put the actual test message in the table too, so anyone can repeat it.
+Rule codes in the expected results (`LANG_URGENCY` and so on) are the names the engine and the database use. The result page shows each signal's plain title instead; the codes are listed in `engine/rules.php`.
+
+Status was recorded on **5 Dec 2026** against `main` on a local copy, except where it says **live**. "Automated" means a test script checks it on every run.
 
 ## Functional and security scenarios
 
-| ID | Scenario | Expected result | How to check | Status |
+| ID | Scenario | Test input | Expected result | Status |
 |---|---|---|---|---|
-| TC01 | Submit a real scam message with urgent language | The urgency signal fires and the band reflects the risk | Paste on `index.php` | |
-| TC02 | Submit a legitimate bank transaction notification | Not classified as Dangerous | Paste on `index.php` | |
-| TC03 | Submit a message asking for a mobile-money PIN | PIN request listed as a signal, with the matched words | Paste on `index.php` | |
-| TC04 | Submit a message saying a SIM will be blocked unless the user acts now | Urgency and SIM-block / authority signals fire | Paste on `index.php` | |
-| TC05 | Submit a message with a suspicious shortened URL | The shortener is flagged as a link signal | Paste `Your parcel is waiting. Track it here: https://bit.ly/3xYz` on `index.php`: `LINK_SHORTENER` and `LINK_ACTION` are listed (Unclear 29 before the link is followed) | Automated (`link_rules_tests.php`); checked locally 5 Dec |
-| TC06 | Submit an empty message | Rejected with "Paste a message to check." | Remove `required` in dev tools, or use curl | |
-| TC07 | Submit a message over 5,000 characters | Rejected as too long | Remove `maxlength` in dev tools, or use curl | |
-| TC08 | A URL with an unsupported scheme, such as `file://` | Refused, not fetched | Engine tests; `tests/redirect_resolver_tests.php` (a redirect to `file://` or `gopher://` is refused) | Automated (resolver tests) |
-| TC09 | A malformed URL | Treated as invalid, not fetched | Engine tests | |
-| TC10 | A message containing HTML or JavaScript | Shown as text; the script never runs | Paste `<script>alert(1)</script>` | Automated (smoke test) |
-| TC11 | SQL syntax in a form, e.g. `' OR 1=1 --` as the login email | Treated as data; normal error message; no SQL error | Login form | |
-| TC12 | A form posted without a CSRF token | 403, nothing written | curl | Automated (smoke test) |
-| TC13 | A form posted with a wrong CSRF token | 403, nothing written | curl with `csrf_token=wrong` | |
-| TC14 | A reporter account opens a moderator page | 403, and the attempt is logged | Sign in as a reporter, go to `/moderate.php` | Automated (smoke test) |
-| TC15 | A message with a link to an internal address (`http://127.0.0.1/`, `http://169.254.169.254/`) | The SSRF guard refuses it and the refusal is logged | Paste `Verify at http://127.0.0.1/admin` on the check page: "Where the links go" says it was not opened, `url_resolutions` has a refused row, and `storage/logs/app.log` has `ssrf_refused` | Automated (resolver tests) and checked live |
+| TC01 | A real scam with urgent language | `NCA NOTICE: Your SIM will be blocked within 24hrs due to incomplete registration. Click http://nca-simverify.top/gh to update your details now.` (corpus line 2) | Dangerous; `LANG_URGENCY` and `LANG_SIM_BLOCK` listed with the matched words; `LINK_RISKY_TLD` and `LINK_INSECURE_HTTP` on the link | PASS: Dangerous 63, all four listed |
+| TC02 | A legitimate bank notification | `Your account 20XXXXXX17 has been credited with GHS 1,500.00 SALARY NOV. Available balance GHS 1,830.40.` (corpus line 45) | Not Dangerous; ideally Looks Safe with no signals | PASS: Looks Safe 0 |
+| TC03 | A request for a mobile-money PIN | `MTN MoMo: A reversal of GHS 450 is pending on your wallet. Send your MoMo PIN to confirm and receive the money.` | Suspicious or Dangerous; `LANG_PIN_REQUEST` listed with "Send your MoMo PIN" | PASS: Suspicious 35 |
+| TC04 | A SIM-block threat that demands action now | `NCA NOTICE: Your SIM will be blocked within 24hrs due to incomplete registration. Update your details now.` | Suspicious or Dangerous; `LANG_URGENCY` and `LANG_SIM_BLOCK` both listed | PASS: Suspicious 40 |
+| TC05 | A shortened link | `Your parcel is waiting. Track it here: https://bit.ly/3xYz` | `LINK_SHORTENER` and `LINK_ACTION` listed (Unclear 29 before the link is followed); "Where the links go" shows the hops | PASS: automated (`link_rules_tests.php`); a real `tinyurl.com` link was followed hop by hop **live** |
+| TC06 | An empty message | `message=` posted with curl | Back on the home page with "Paste a message to check." Nothing saved | PASS |
+| TC07 | A message over 5,000 characters | 5,001 × `a` posted with curl | Back on the home page with "That message is too long (maximum 5,000 characters)." | PASS |
+| TC08 | A URL with an unsupported scheme | A redirect to `file:///etc/passwd` or `gopher://` | Refused, not fetched | PASS: automated (`redirect_resolver_tests.php`) |
+| TC09 | A malformed URL | `http://-bad.example.com/`, `http:// and more` | Dropped as invalid, never fetched | PASS: automated (`url_extractor_tests.php`) |
+| TC10 | HTML or JavaScript in a message | `<script>alert(1)</script>` | Shown as text; nothing runs. The CSP would also block it | PASS: automated (smoke test); CSP checked in Chromium |
+| TC11 | SQL syntax in a form | `' OR 1=1 --` as the login email | "Email or password is incorrect." No SQL error, nobody signed in | PASS |
+| TC12 | A form posted without a CSRF token | curl POST to `check.php` with no token | 403, nothing written | PASS: automated (smoke test) |
+| TC13 | A form posted with a wrong CSRF token | curl POST with `csrf_token=wrong` | 403, nothing written | PASS |
+| TC14 | A reporter opens a moderator page | Sign in as a reporter, open `/moderate.php` | 403, and "Forbidden: role check failed" in the log | PASS: automated (smoke test) |
+| TC15 | A link to an internal address | `Verify at http://127.0.0.1/admin` | "Where the links go" says it was not opened; `url_resolutions` has a refused row; `ssrf_refused` in `storage/logs/app.log` | PASS: automated (resolver tests) and checked **live** |
 
 ## False-positive candidates
 
-Legitimate messages that look a bit like scams. These test whether SafeCedi can tell normal messages from fraud, which the plan calls the project's main weakness.
+Real or realistic legitimate messages that look a little like scams. They come from the rows marked "FP candidate" in `database/corpus.csv` (FP03 is written for this plan because the corpus has no shortened tracking link). They test the project's main weakness: telling a warning or a notice apart from the fraud it describes.
 
 | ID | Legitimate message | Expected result | Status |
 |---|---|---|---|
-| FP01 | A real bank message containing "Your account requires verification." | Not Dangerous | |
-| FP02 | A real telco message saying SIM registration needs updating | Not Dangerous; the evidence shows why it was scored | |
-| FP03 | A real delivery notification with a shortened tracking link | The link is checked, not automatically treated as malicious | `DHL: your parcel ships today. Track: https://bit.ly/dhl-track` scores Looks Safe 14 (`LINK_SHORTENER` only) before the link is followed; checked locally 5 Dec |
-| FP04 | A real MoMo notification with an amount and reference number | Not flagged as fraud | |
-| FP05 | A real promotional message announcing a reward or offer | Not Dangerous without other evidence | |
+| FP01 | `Use 731045 to confirm your login to GCB Mobile. Never share your PIN or this code with anyone. GCB will never call to ask for it.` (line 41, test split) | Looks Safe or Unclear. "Never share your PIN" must not count as a PIN request | PASS: Looks Safe 0 |
+| FP02 | `Reminder: SIMs not linked to a Ghana Card will be barred. Visit any MTN service centre with your Ghana Card to complete registration. Do not share your PIN with anyone.` (line 59) | Not Suspicious or Dangerous; any signal is explained | PASS: Unclear 15 (`LANG_ACCOUNT_UPDATE` only) |
+| FP03 | `DHL: your parcel ships today. Track: https://bit.ly/dhl-track` | Looks Safe or Unclear before the link is followed; the link is then checked, not condemned for being short | PASS: Looks Safe 14 (`LINK_SHORTENER` only) |
+| FP04 | `Payment received for GHS 120.00 from [NAME]. Current Balance: GHS 245.60. Available Balance: GHS 245.60. Reference: rent. Transaction ID: 6489203175.` (line 32) | Looks Safe, no signals | PASS: Looks Safe 0 |
+| FP05 | `Congratulations! You received 500MB bonus data for recharging GHS 10 or more this week. Enjoy.` (line 52) | Not Suspicious or Dangerous without a link, a fee or a request | PASS: Looks Safe 0 |
+| FP06 | `Telecel Cash: If someone says they sent money to you by mistake, do not send it back yourself. Check your balance on *110# and ask them to contact Customer Care.` (line 48, test split) | Not Suspicious or Dangerous | **FAIL**: Suspicious 35 (`LANG_MISTAKEN_TRANSFER`, `LANG_DIAL_CODE`). Known limitation, see [qa-report.md](qa-report.md). Not tuned away, because line 48 is a test row |
 
 ## Bug reports
 

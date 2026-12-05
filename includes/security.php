@@ -90,6 +90,16 @@ function send_security_headers(): void
     header('X-Frame-Options: DENY');                    // no clickjacking via iframes
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    // Content Security Policy: scripts only from this site and the jQuery CDN,
+    // so an injected <script> or onclick= cannot run even if escaping slips.
+    // style-src keeps 'unsafe-inline' for the few style="--var: n" attributes
+    // the templates print (numbers only, never user text).
+    header("Content-Security-Policy: default-src 'self'; "
+        . "script-src 'self' https://code.jquery.com; "
+        . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        . "font-src 'self' https://fonts.gstatic.com; "
+        . "img-src 'self' data:; media-src 'self'; connect-src 'self'; "
+        . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     if (is_https()) {
         header('Strict-Transport-Security: max-age=31536000'); // stay on https
     }

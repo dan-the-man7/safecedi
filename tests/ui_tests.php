@@ -86,6 +86,16 @@ check('one hour', time_ago('2026-12-04 11:00:00', $now) === '1 hour ago');
 check('three days', time_ago('2026-12-01 12:00:00', $now) === '3 days ago');
 check('older than a week shows the date', time_ago('2026-11-01 12:00:00', $now) === '1 Nov 2026');
 
+echo "\n== mask_contact_details ==\n";
+check('local number hidden, network prefix kept', mask_contact_details('Call 0241234567 now') === 'Call 024 XXX XXXX now');
+check('spaced number', mask_contact_details('Send to 024 123 4567.') === 'Send to 024 XXX XXXX.');
+check('+233 number', mask_contact_details('WhatsApp +233 55 123 4567') === 'WhatsApp 055 XXX XXXX');
+check('233 without plus', mask_contact_details('233201234567') === '020 XXX XXXX');
+check('email hidden', mask_contact_details('mail ama.mensah@gmail.com today') === 'mail [email hidden] today');
+check('USSD code untouched', mask_contact_details('Dial *170# or *713*55*0241234567#') === 'Dial *170# or *713*55*0241234567#');
+check('money amounts untouched', mask_contact_details('GHS 1,500.00 and GHS 450') === 'GHS 1,500.00 and GHS 450');
+check('a long transaction ID is not a phone number', mask_contact_details('ID: 64892031751') === 'ID: 64892031751');
+
 echo "\n";
 echo "Passed: $passed   Failed: $failed\n";
 exit($failed === 0 ? 0 : 1);

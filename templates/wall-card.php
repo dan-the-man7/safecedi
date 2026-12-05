@@ -15,7 +15,7 @@ $cardBand = band_ui($row['band']);
   <svg class="wall-card__quote" viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" focusable="false">
     <path d="M0 24V14.4C0 6.6 4.3 1.8 11.6 0l1.6 3.3C9 4.7 7.1 7.5 6.9 11.2H13V24H0Zm19 0V14.4C19 6.6 23.3 1.8 30.6 0l1.4 3.3c-4.2 1.4-6 4.2-6.2 7.9H32V24H19Z"/>
   </svg>
-  <p class="wall-card__text wall-card__text--clamp"><?= e($row['raw_text']) ?></p>
+  <p class="wall-card__text wall-card__text--clamp"><?= e(mask_contact_details($row['raw_text'])) ?></p>
   <footer class="wall-card__by">
     <span class="wall-card__avatar" aria-hidden="true">
       <svg viewBox="0 0 40 40" width="40" height="40" focusable="false">
