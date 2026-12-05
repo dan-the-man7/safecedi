@@ -93,5 +93,53 @@ check('sentence: no redirect', link_trail_note($opened) === 'Opens bit.ly direct
 $down = RedirectResolver::resolve('https://bit.ly/down', $web([]), $dns);
 check('sentence: unreachable', link_trail_note($down) === 'Could not reach bit.ly.');
 
+echo "\n== Google Safe Browsing on the final site ==\n";
+// Fake Google: answers through M3's Reputation class with a fake HTTP
+// client and an in-memory cache, so no request leaves the machine.
+$fakeDb = new class {
+    public array $rows = [];
+    public function one(string $sql, array $p): ?array { return $this->rows[$p[0]] ?? null; }
+    public function run(string $sql, array $p): bool { $this->rows[$p[0]] = ['is_flagged' => $p[2], 'expires_at' => $p[5]]; return true; }
+};
+$googleCalls = [];
+$google = static function (string $endpoint, string $body, string $key) use (&$googleCalls): array {
+    $googleCalls[] = json_decode($body, true)['threatInfo']['threatEntries'][0]['url'];
+    $bad = str_contains($body, 'mtn-momo-verify.xyz');
+    return ['status_code' => 200, 'body' => $bad ? '{"matches":[{"threatType":"SOCIAL_ENGINEERING"}]}' : '{}', 'error' => null];
+};
+$rep = new SafeCedi\Reputation($fakeDb, 'test-key', $google);
+$repFn = static fn(string $host, array $link): array => $rep->checkHost($host, $link);
+
+$short = $resolverFor([
+    'https://bit.ly/3xYz' => [301, 'https://mtn-momo-verify.xyz/login'],
+    'https://mtn-momo-verify.xyz/login' => [200, null],
+]);
+$r = evaluate_with_links('Track it: https://bit.ly/3xYz', $short, $repFn);
+$codes = array_column($r['signals'], 'code');
+check('Google is asked about the FINAL site, not the shortener', $googleCalls === ['http://mtn-momo-verify.xyz/']);
+check('a Google match adds REP_SAFEBROWSING', in_array('REP_SAFEBROWSING', $codes, true));
+check('band follows the new score', $r['band'] === score_band($r['score']));
+check('the answer is kept on the link for the result page', ($r['urls'][0]['reputation']['status'] ?? '') === 'flagged');
+check('sentence: flagged', safe_browsing_note($r['urls'][0]['reputation']) === 'Google Safe Browsing lists mtn-momo-verify.xyz as dangerous.');
+
+$googleCalls = [];
+evaluate_with_links('Track it: https://bit.ly/3xYz', $short, $repFn);
+check('a second check of the same site is answered from the cache', $googleCalls === []);
+
+$r = evaluate_with_links('Claim at https://sneaky.example/go', $resolverFor([
+    'https://sneaky.example/go' => [302, 'http://169.254.169.254/'],
+]), $repFn);
+check('a refused (internal) address is never sent to Google', !isset($r['urls'][0]['reputation']));
+
+$noKey = new SafeCedi\Reputation($fakeDb, '', $google);
+$r = evaluate_with_links('See https://bit.ly/ok', $resolverFor(['https://bit.ly/ok' => [200, null]]),
+    static fn(string $h, array $l): array => $noKey->checkHost($h, $l));
+check('without a key the link is still scored, marked unavailable', ($r['urls'][0]['reputation']['status'] ?? '') === 'unavailable');
+check('sentence: unavailable', str_starts_with(safe_browsing_note($r['urls'][0]['reputation']), 'Google Safe Browsing could not be checked'));
+
+$r = evaluate_with_links('See https://bit.ly/ok', $resolverFor(['https://bit.ly/ok' => [200, null]]),
+    static function (): array { throw new RuntimeException('database down'); });
+check('a failing lookup never costs the visitor their verdict', isset($r['score']) && ($r['urls'][0]['reputation']['status'] ?? '') === 'unavailable');
+
 echo "\nPassed: $passed   Failed: $failed\n";
 exit($failed > 0 ? 1 : 0);

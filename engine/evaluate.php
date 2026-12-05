@@ -6,10 +6,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/rules.php';
 require_once __DIR__ . '/engine.php';
 require_once __DIR__ . '/redirect_resolver.php';
+require_once __DIR__ . '/reputation.php';
 
 use SafeCedi\Engine;
 use SafeCedi\LinkRules;
 use SafeCedi\RedirectResolver;
+use SafeCedi\Reputation;
 use SafeCedi\Rules;
 use SafeCedi\UrlExtractor;
 
@@ -77,9 +79,16 @@ const LINK_FOLLOW_BUDGET = 8;
  * chain, so the wrapper adds one: once LINK_FOLLOW_BUDGET has passed, any
  * further request is answered as a timeout without being sent.
  *
- * @param callable|null $resolve fn(string $url, callable $http): array  (tests inject this)
+ * Each followed link's final site is then looked up in Google Safe
+ * Browsing through M3's Reputation class (cached in reputation_cache), and
+ * a match adds REP_SAFEBROWSING. With no SAFE_BROWSING_API_KEY, or if
+ * Google does not answer, the link is scored on local rules alone and the
+ * result page says the lookup was unavailable.
+ *
+ * @param callable|null $resolve    fn(string $url, callable $http): array  (tests inject this)
+ * @param callable|null $reputation fn(string $host, array $link): array    (tests inject this)
  */
-function evaluate_with_links(string $text, ?callable $resolve = null): array
+function evaluate_with_links(string $text, ?callable $resolve = null, ?callable $reputation = null): array
 {
     $resolve ??= static fn(string $url, callable $http): array => RedirectResolver::resolve($url, $http);
 
@@ -117,5 +126,61 @@ function evaluate_with_links(string $text, ?callable $resolve = null): array
             $r['urls'][$i]['resolution'] = $resolutions[$u['url']];
         }
     }
+
+    return add_reputation($r, $reputation);
+}
+
+/**
+ * Look up each followed link's final site in Google Safe Browsing and add
+ * REP_SAFEBROWSING (once per message) when Google has flagged it. A site
+ * the SSRF guard refused is not looked up: there is no public site to ask
+ * about. Each link keeps the answer under ['reputation'] for the result page.
+ *
+ * @param callable|null $reputation fn(string $host, array $link): array  (Reputation::checkHost() shape)
+ */
+function add_reputation(array $r, ?callable $reputation = null): array
+{
+    if ($reputation === null) {
+        $checker = new Reputation();
+        $reputation = static fn(string $host, array $link): array => $checker->checkHost($host, $link);
+    }
+
+    $seen = array_fill_keys(array_column($r['signals'], 'code'), true);
+    $asked = [];
+    foreach ($r['urls'] as $i => $u) {
+        $res = $u['resolution'] ?? null;
+        if (!is_array($res) || !empty($res['refused'])) {
+            continue;
+        }
+        $host = strtolower((string) ($res['final_host'] ?: ($u['host'] ?? '')));
+        if ($host === '') {
+            continue;
+        }
+        try {
+            $asked[$host] ??= $reputation($host, $u);
+        } catch (Throwable $e) {
+            // A database or network fault here must never cost the visitor
+            // their verdict.
+            if (function_exists('app_log')) {
+                app_log('warning', 'safe_browsing_failed', ['host' => $host, 'error' => $e->getMessage()]);
+            }
+            $asked[$host] = ['host' => $host, 'flagged' => false, 'available' => false, 'status' => 'unavailable', 'signal' => null];
+        }
+        $rep = $asked[$host];
+        $r['urls'][$i]['reputation'] = $rep;
+
+        $sig = $rep['signal'] ?? null;
+        if (!empty($rep['flagged']) && is_array($sig) && !isset($seen[$sig['code']])) {
+            $seen[$sig['code']] = true;
+            $sig['rule']  = $sig['code'];
+            $sig['match'] = $sig['snippet'];
+            $r['signals'][] = $sig;
+            $r['raw_score'] += (int) $sig['weight'];
+        }
+    }
+
+    $r['score'] = max(0, min(Engine::MAX_SCORE, (int) $r['raw_score']));
+    $r['band'] = score_band($r['score']);
+    $r['band_slug'] = band_slug($r['band']);
     return $r;
 }
