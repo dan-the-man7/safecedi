@@ -264,6 +264,63 @@ function review_report(int $reportId, int $moderatorId, string $decision): void
 
 
 /**
+ * The moderation queue: reports nobody has ruled on yet, oldest first.
+ *
+ * Oldest first because a queue that shows the newest first leaves the
+ * oldest report waiting forever.
+ *
+ * The vote tallies come back with the row instead of one query per report.
+ * A queue of fifty reports would otherwise be fifty one round trips, and
+ * that is the shape that quietly makes a page slow.
+ *
+ * idx_reports_status (status, created_at) carries this, so it reads down
+ * the index rather than sorting the table.
+ */
+function pending_reports(int $limit = 50): array
+{
+    $limit = max(1, min(200, $limit));
+
+    return db_all(
+        "SELECT r.id,
+                r.report_type,
+                r.reported_value,
+                r.note,
+                r.created_at,
+                r.user_id,
+                u.display_name,
+                COUNT(v.id)                                   AS votes,
+                SUM(CASE WHEN v.agrees = 1 THEN 1 ELSE 0 END) AS agree_votes,
+                -- How often this same value has already been approved. A
+                -- moderator wants to know whether this is the first
+                -- complaint or the fifth, and asking per row would turn a
+                -- queue of fifty into fifty extra queries.
+                (SELECT COUNT(*)
+                   FROM reports prior
+                  WHERE prior.report_type    = r.report_type
+                    AND prior.reported_value = r.reported_value
+                    AND prior.status         = 'approved')     AS approved_before
+           FROM reports r
+           LEFT JOIN users        u ON u.id = r.user_id
+           LEFT JOIN report_votes v ON v.report_id = r.id
+          WHERE r.status = 'pending'
+          GROUP BY r.id, r.report_type, r.reported_value, r.note,
+                   r.created_at, r.user_id, u.display_name
+          ORDER BY r.created_at ASC
+          LIMIT $limit"
+    );
+}
+
+
+/**
+ * How many reports are still waiting, for the queue heading.
+ */
+function pending_report_count(): int
+{
+    return (int) db_value("SELECT COUNT(*) FROM reports WHERE status = 'pending'");
+}
+
+
+/**
  * A reporter's trust score, derived from corroboration.
  *
  * Not stored and recalculated on the fly, so it cannot go stale after a
