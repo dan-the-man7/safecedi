@@ -10,10 +10,14 @@
  *   php tests/corpus_harness.php                       # default corpus
  *   php tests/corpus_harness.php path/to/corpus.csv
  *   php tests/corpus_harness.php path/to/corpus.csv --quiet   # numbers only
+ *   php tests/corpus_harness.php --split=test          # only the held-out rows
+ *   php tests/corpus_harness.php --split=tune          # only the rows rules were tuned on
  *
  * Corpus format: CSV with a header row containing a label column and a text column.
  *   label: "scam", or "legit" / "legitimate"
  *   text:  the message (a column called "message" is also accepted)
+ *   split: optional, "tune" or "test". --split=NAME keeps only those rows.
+ *          The README quotes the test split: rules were never tuned on it.
  * Agree the final file name and columns with M2 (who owns the corpus) and
  * M3 (whose corpus_report.php reads the same file).
  *
@@ -34,7 +38,17 @@ const FLAGGED_BANDS = ['Suspicious', 'Dangerous'];
 $root = dirname(__DIR__);
 $args = array_slice($argv, 1);
 $quiet = in_array('--quiet', $args, true);
-$args = array_values(array_filter($args, static fn(string $a): bool => $a !== '--quiet'));
+$split = null;
+foreach ($args as $a) {
+    if (str_starts_with($a, '--split=')) {
+        $split = strtolower(substr($a, 8));
+    }
+}
+if ($split !== null && !in_array($split, ['tune', 'test'], true)) {
+    fwrite(STDERR, "--split must be tune or test\n");
+    exit(1);
+}
+$args = array_values(array_filter($args, static fn(string $a): bool => $a !== '--quiet' && !str_starts_with($a, '--split=')));
 $corpusPath = $args[0] ?? $root . '/database/corpus.csv';
 
 function fail(string $message): never
@@ -78,6 +92,10 @@ if ($textCol === false) {
 if ($labelCol === false || $textCol === false) {
     fail("The CSV needs a 'label' column and a 'text' (or 'message') column. Found: " . implode(', ', $header));
 }
+$splitCol = array_search('split', $header, true);
+if ($split !== null && $splitCol === false) {
+    fail("--split needs a 'split' column in the CSV.");
+}
 
 $tp = $fp = $tn = $fn = 0;
 $mistakes = [];
@@ -89,6 +107,9 @@ while (($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
     $line++;
     if ($row === [null]) {
         continue; // blank line
+    }
+    if ($split !== null && strtolower(trim((string) ($row[$splitCol] ?? ''))) !== $split) {
+        continue;
     }
     $label = strtolower(trim((string) ($row[$labelCol] ?? '')));
     $text = (string) ($row[$textCol] ?? '');
@@ -137,6 +158,7 @@ $pct = static fn(int $num, int $den): string => $den > 0 ? sprintf('%.1f%%', 100
 echo "SafeCedi corpus results\n";
 echo "-----------------------\n";
 echo 'Corpus:            ' . $corpusPath . "\n";
+echo 'Rows:              ' . ($split === null ? 'all' : "{$split} split only") . "\n";
 echo 'Flagged means:     ' . implode(' or ', FLAGGED_BANDS) . "\n";
 echo "Messages:          {$total} (" . ($tp + $fn) . ' scam, ' . ($fp + $tn) . " legitimate)" . ($skipped ? ", {$skipped} skipped" : '') . "\n\n";
 echo "                   Flagged   Not flagged\n";

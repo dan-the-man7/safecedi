@@ -20,7 +20,7 @@ Browser checks (HTML attributes, jQuery) are only for convenience. **Every rule 
 
 **Status** says where each rule stands:
 - **Enforced:** it is in the code now, and the file is named.
-- **Proposed:** the limit still needs agreeing with the slice owner, and the code doesn't exist yet.
+- **Not built:** the feature has no page, so there is nothing to validate yet.
 
 | Field | Page | Expected data | Server-side rule | On failure | Status |
 |---|---|---|---|---|---|
@@ -32,17 +32,17 @@ Browser checks (HTML attributes, jQuery) are only for convenience. **Every rule 
 | Password (login) | `login.php` | Text | Required; at most 72 bytes; 5 failures lock the account for 15 minutes | Generic error; "Too many failed attempts" when locked | Enforced: `attempt_login()` |
 | Submitted message | `check.php` | SMS or WhatsApp text | Required; valid UTF-8; at most 5,000 characters (`MESSAGE_MAX_LENGTH`); null bytes removed | "Paste a message to check." / "That message is too long" | Enforced: `public/check.php` |
 | URL found in a message | engine | Web address | `http` or `https` only; no `user:pass@`; ports 80 and 443 only; no numeric-encoded hosts; every resolved IP must be public | Not fetched; refusal reason recorded | Enforced: `SsrfGuard::check()` (M3) |
-| Reported phone number | report form | Ghanaian mobile number | Normalise to `233XXXXXXXXX` (strip spaces, `+`, leading `0`); must then be 12 digits starting `233` | "Enter a valid Ghanaian phone number." | Proposed (M2 and M5 to confirm) |
-| Reported link | report form | Web address | Valid `http`/`https` URL; at most 2,048 characters | "Enter a valid link." | Proposed |
-| Report description | report form | Text | Required; at most 1,000 characters (proposed) | Validation message | Proposed |
-| Report vote | scam wall | Vote | Must be exactly one of the allowed values (e.g. `up`, `down`); one vote per user per report | Rejected | Proposed |
-| Feedback ("this was wrong") | result page | Category and optional text | Category from a fixed list; text at most 500 characters (proposed) | Rejected | Proposed |
-| Moderator decision | moderation queue | Status | Must be one of the allowed statuses (e.g. `approved`, `rejected`); moderator role required | Rejected; 403 for non-moderators | Proposed |
-| Rule pattern | rules admin | Regex | Required; must compile (`@preg_match($pattern, '') !== false`); at most 500 characters (proposed) | "That pattern is not a valid regular expression." | Proposed |
-| Rule weight | rules admin | Whole number | Integer; range to agree with M3 (proposed 0 to 50) | Rejected if out of range | Proposed |
+| Report type | `report.php` | `number` or `host` | Must be one of the two values exactly; signed-in users only (`require_login()`) | "Choose whether you are reporting a number or a website." | Enforced: `public/report.php` |
+| Reported phone number | `report.php` | Phone number | Required; at most 255 characters; digits, spaces, `()`, `-` and an optional leading `+`; `233XXXXXXXXX` is stored as `0XXXXXXXXX` so both spellings group together | "That does not look like a phone number." | Enforced: `public/report.php` (`normalise_reported_number()`) |
+| Reported website | `report.php` | Link or hostname | Required; at most 255 characters; a pasted link is reduced to its hostname; must be an IP address or look like `name.tld` | "That does not look like a website address." | Enforced: `public/report.php` (`normalise_reported_host()`) |
+| Report note | `report.php` | Text | Optional; at most 255 characters | "Keep the note under 255 characters." | Enforced: `public/report.php` |
+| Feedback ("Was this result right?") | `check.php` → `feedback.php` | Yes/no and optional comment | Answer must be exactly `0` or `1`; comment at most 255 characters; the verdict must be one this browser session was shown, and can be answered once | 422 for a bad answer or comment, 409 for an unknown or already-answered verdict (JSON for jQuery, a flash message otherwise); 403 for a bad token | Enforced: `public/feedback.php` |
+| Moderator decision | `moderate.php` | Status | Must be `approved` or `rejected`; report ID a positive whole number; moderator role required (`require_role()`); only a still-pending report changes | "That decision was not understood"; 403 for non-moderators; "already ruled on" if someone got there first | Enforced: `public/moderate.php`, `review_report()` |
+| Report vote | scam wall | Vote | Table exists (`report_votes`) | n/a | Not built: no voting page |
+| Rule pattern and weight | rules admin | Regex, whole number | Rules are edited in `engine/rules.php` and synced with `tools/export_rules_sql.php` | n/a | Not built: no web form, so nothing to validate |
 | Logout | `logout.php` | — | POST only (`require_post()`), with a CSRF token | 405 for GET; 403 for a bad token | Enforced |
 
-> **(M1 review)** The "Proposed" limits are suggestions so each field has a real number to test against. Agree them with M2 (column sizes) and M3 (rule weights), then change the status to Enforced when the code lands, naming the file.
+Checked against the code on 5 Dec 2026: every form that exists has every rule enforced on the server. The two rows marked Not built have no page to attack.
 
 ## CSRF protection and output escaping: how every page uses them
 

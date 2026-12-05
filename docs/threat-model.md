@@ -1,6 +1,6 @@
 # Threat model
 
-**Owner: M5 (Security, QA & Evidence).** Phase 01 deliverable, first written 19 Nov 2026. Notes marked **(M1 review)** were added during integration. M5 should confirm, edit or remove them.
+**Owner: M5 (Security, QA & Evidence).** Phase 01 deliverable, first written 19 Nov 2026, last reviewed 5 Dec 2026. M1's integration review notes have been checked against the code and folded in. The matching code review is [security-audit.md](security-audit.md).
 
 ## 1. What SafeCedi is, from an attacker's point of view
 
@@ -44,9 +44,7 @@ Two things make it a target:
 - Timeouts and response-size limits
 - Log refused requests
 
-**Where it lives in the code.** `engine/SsrfGuard.php` (M3): `SsrfGuard::check()` decides whether a URL may be fetched. It has 5 hops, 256 KB and 5 seconds as constants, and `pinnedResolveEntry()` makes cURL connect to the address that was checked, so DNS can't change between the check and the fetch.
-
-> **(M1 review)** The guard returns a `reason` but does not log anything itself. Whoever writes the link resolver (M3, Phase 03) must call `app_log('warning', 'ssrf_refused', [...])` on every refusal, or test TC15 can't pass.
+**Where it lives in the code.** `engine/ssrf_guard.php` (M3): `SsrfGuard::check()` decides whether a URL may be fetched. It has 5 hops, 256 KB and 5 seconds as constants, and `pinnedResolveEntry()` makes cURL connect to the address that was checked, so DNS can't change between the check and the fetch.
 
 `engine/redirect_resolver.php` (M3): `RedirectResolver::resolve()` follows a link one request at a time. cURL never follows redirects itself; each `Location` goes back through `SsrfGuard::check()`, each request is pinned to the checked IP with `CURLOPT_RESOLVE`, and it stops after 5 hops, 5 seconds and 256 KB per request. `evaluate_with_links()` in `engine/evaluate.php` follows only the first 3 links in a message, stops sending requests after 8 seconds in total, and logs every refusal to `storage/logs/app.log` as `ssrf_refused` (host and reason only). `save_check()` writes every hop, refused or not, to `url_resolutions`.
 
@@ -75,9 +73,8 @@ SSRF is the headline risk in the project plan.
 - Never insert untrusted content into HTML, attributes or JavaScript unescaped
 - Validate input before storing it
 - The session cookie is `HttpOnly`, so a script can't read it
-- A Content Security Policy
-
-> **(M1 review)** The site does not send a Content-Security-Policy header yet. Adding one to `send_security_headers()` is an M5 task. It must allow Google Fonts (M4's CSS imports them) and wherever jQuery is loaded from.
+- A Content Security Policy, sent by `send_security_headers()` since 5 Dec: scripts only from this site and `code.jquery.com`, styles and fonts also from Google Fonts, no plugins, no framing, forms only post back to this site
+- jQuery is loaded with an `integrity` hash, so a tampered CDN copy will not run
 
 ### Threat 4: Cross-site request forgery (CSRF)
 
@@ -113,22 +110,19 @@ SSRF is the headline risk in the project plan.
 
 **Mitigations**
 - Message length limit (5,000 characters)
-- Per-IP rate limiting on submission (M1, Phase 03)
-- A cap on URLs processed per submission
+- A cap on URLs processed per submission: only the first 3 links are followed, within 8 seconds in total
 - HTTP timeouts and response-size caps
 - Safe Browsing results cached with a time limit (`reputation_cache`)
 
-> **(M1 review)** Known limitation: the login lockout is per account, so an attacker could lock a real moderator out for 15 minutes on purpose. Per-IP throttling is the fix.
+**Known limitations.** There is no per-IP rate limit on message checks yet, so one visitor can submit many checks in a row; the 3-link and 8-second caps limit how much outbound traffic each one causes. The login lockout is per account, so an attacker could lock a real moderator out for 15 minutes on purpose. Per-IP throttling, counting recent `submissions` rows by `ip_hash`, is the fix for both.
 
-### Threats to add (M1 review)
-
-Suggested additions for M5 to write up:
+### Other threats
 
 | Threat | Why it applies here | Current defence |
 |---|---|---|
-| Leaked secrets | The Safe Browsing key or DB password committed to git | `.env` is git-ignored; Phase 04 check that the key is absent from the **whole** history |
+| Leaked secrets | The Safe Browsing key or DB password committed to git | `.env` is git-ignored; the Safe Browsing key exists only in the server's `.env` |
 | Session hijacking | A stolen session cookie gives someone's account | `HttpOnly`, `Secure` on HTTPS, `SameSite=Lax`, strict mode, idle timeout |
-| Privacy of submissions | People paste real messages that may contain names and numbers | Store a **hashed** IP, never the raw IP; never log full message text |
+| Privacy of submissions | People paste real messages that may contain names and numbers | Store a **hashed** IP, never the raw IP; never log full message text; phone numbers and emails hidden when a message appears on the public scam wall |
 | Information leaks in errors | Stack traces can reveal paths or the DB password | Friendly error page with a reference code; details go to the log only |
 | Open redirect | `?next=` style parameters sending users to another site | `safe_local_path()` only allows local paths |
 
@@ -141,7 +135,7 @@ Suggested additions for M5 to write up:
 | XSS | Medium | High | High | Output escaping |
 | CSRF | Medium | High | High | CSRF tokens |
 | Unauthorised access | Medium | High | High | Role-based access control |
-| Denial of service | Medium | High | High | Rate limiting and resource limits |
+| Denial of service | Medium | High | High | Resource limits (per-IP rate limit still to build) |
 
 ## 5. Conclusion
 

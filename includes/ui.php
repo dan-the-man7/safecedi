@@ -331,3 +331,26 @@ function plural(int $n, string $word): string
 {
     return $n . ' ' . $word . ($n === 1 ? '' : 's');
 }
+
+/**
+ * Hides phone numbers and email addresses before a message is shown to the
+ * public on the scam wall (team decision, 2 Dec). A Ghana number keeps its
+ * first three digits, so "024 XXX XXXX" still shows which network it was;
+ * an email becomes "[email hidden]". Short codes such as *170# are left
+ * alone because they are part of the evidence, not anyone's contact.
+ */
+function mask_contact_details(string $text): string
+{
+    $text = preg_replace(
+        '/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu',
+        '[email hidden]',
+        $text
+    ) ?? $text;
+
+    // +233 24 123 4567, 233241234567, 024-123-4567, 0241234567
+    return preg_replace_callback(
+        '/(?<![\w*#+])(?:\+?233[\s-]?|0)(\d{2})(?:[\s-]?\d){7}(?![\w#])/u',
+        static fn(array $m): string => '0' . $m[1] . ' XXX XXXX',
+        $text
+    ) ?? $text;
+}
