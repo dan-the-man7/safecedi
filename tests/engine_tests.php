@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 
-// Run with:  php tests/run_tests.php
-require __DIR__ . '/../engine/Rules.php';
-require __DIR__ . '/../engine/Engine.php';
-require __DIR__ . '/../engine/SsrfGuard.php';
+// Run with:  php tests/engine_tests.php
+require __DIR__ . '/../engine/rules.php';
+require __DIR__ . '/../engine/engine.php';
+require __DIR__ . '/../engine/ssrf_guard.php';
+require __DIR__ . '/../engine/evaluate.php';
 
 use SafeCedi\Engine;
 use SafeCedi\Rules;
@@ -27,8 +28,8 @@ $rules = Rules::starter();
 const FLAG_THRESHOLD = 30; // provisional; Phase 2 justifies the real bands from corpus results
 
 echo "\n== Rules: structure ==\n";
-check('exactly ten rules', count($rules) === 10);
-check('rule codes are unique', count(array_unique(array_column($rules, 'code'))) === 10);
+check('at least the ten Phase 1 rules exist', count($rules) >= 10);
+check('rule codes are unique', count(array_unique(array_column($rules, 'code'))) === count($rules));
 $allCompile = true;
 foreach ($rules as $r) {
     if (@preg_match($r['pattern'], '') === false) { $allCompile = false; echo "    bad pattern: {$r['code']}\n"; }
@@ -48,6 +49,20 @@ $positives = [
     'LANG_ACCOUNT_UPDATE'    => 'Update your MoMo account today',
     'LANG_CLICK_CTA'         => 'Click the link below',
     'LANG_ADVANCE_FEE'       => 'Send the clearance fee first',
+    // Added in Sprint 2 from the tune-set misses
+    'LANG_PIN_ENTRY'         => 'Enter your MoMo number and PIN to activate',
+    'LANG_CODE_RELAY'        => 'Tell our agent the code you receive',
+    'LANG_DIAL_INSTRUCTION'  => 'Dial *170# and approve the prompt',
+    'LANG_PAY_TO_PERSON'     => 'Please send GHS 400 to this number',
+    'LANG_FAMILY_EMERGENCY'  => 'Sister it is me, I am stranded and my phone is dying',
+    'LANG_THREAT_DEADLINE'   => 'Pay today or your application will be cancelled',
+    'LANG_OFFICIAL_FINE'     => 'You have an unpaid speeding offence',
+    'LANG_INVESTMENT'        => 'Guaranteed returns, double your money in a week',
+    'LANG_JOB_OFFER'         => 'You have been shortlisted for the job',
+    'LANG_LOAN_OFFER'        => 'You are pre-approved for a loan',
+    'LINK_RISKY_TLD'         => 'Restore access at momo-restore.xyz/login',
+    'LINK_SHORTENER'         => 'Complete KYC at bit.ly/abc123',
+    'LINK_ACTION'            => 'Verify your identity at http://example.com/x',
 ];
 foreach ($positives as $code => $text) {
     check("$code fires", in_array($code, codes(Engine::evaluate($text, $rules)), true));
@@ -60,6 +75,12 @@ check('"We will never ask you to send your PIN" does not fire',
     !in_array('LANG_PIN_REQUEST', codes(Engine::evaluate('We will never ask you to send your PIN.', $rules)), true));
 check('"Do not share your OTP" does not fire',
     !in_array('LANG_PIN_REQUEST', codes(Engine::evaluate('Do not share your OTP with anyone.', $rules)), true));
+check('"dial *170#" alone is weak (under the flag threshold)',
+    Engine::evaluate('Your balance is GHS 45.20. Dial *170# for more services.', $rules)['score'] < 10);
+check('bare "Congratulations" bonus-data message does not fire PRIZE',
+    !in_array('LANG_PRIZE', codes(Engine::evaluate('Congratulations! You received 500MB bonus data for recharging.', $rules)), true));
+check('operator warning about mistaken transfers does not fire',
+    !in_array('LANG_MISTAKEN_TRANSFER', codes(Engine::evaluate('Beware of scams: if someone says money was sent by mistake, do not send it back.', $rules)), true));
 check('"Send your PIN now" still fires',
     in_array('LANG_PIN_REQUEST', codes(Engine::evaluate('Send your PIN now', $rules)), true));
 check('warning first, real ask second: still fires',
@@ -81,7 +102,7 @@ check('empty text scores 0', Engine::evaluate('', $rules)['score'] === 0);
 check('repeating a trigger does not inflate score',
     Engine::evaluate('urgent urgent urgent urgent', $rules)['score'] === 15);
 
-$offsetText = 'xx Congratulations you are lucky';
+$offsetText = 'xx Congratulations you are the lucky winner';
 $o = Engine::evaluate($offsetText, $rules);
 $sig = $o['signals'][0] ?? null;
 check('signal offsets point at the snippet in the original text',
@@ -108,6 +129,26 @@ $legit = [
 ];
 foreach ($scams as $i => $t) { check('scam #' . ($i + 1) . ' flagged', Engine::evaluate($t, $rules)['score'] >= FLAG_THRESHOLD); }
 foreach ($legit as $i => $t) { check('legit #' . ($i + 1) . ' not flagged', Engine::evaluate($t, $rules)['score'] < FLAG_THRESHOLD); }
+
+
+echo "\n== Adapter: evaluate() entry point ==\n";
+$ad = evaluate($scam1);
+check('adapter returns score, band, band_slug, signals, urls', isset($ad['score'], $ad['band'], $ad['band_slug'], $ad['signals'], $ad['urls']));
+check('adapter band for scam 1 is Dangerous', $ad['band'] === 'Dangerous' && $ad['band_slug'] === 'dangerous');
+check('adapter signals carry rule and match keys',
+    isset($ad['signals'][0]['rule'], $ad['signals'][0]['match'], $ad['signals'][0]['start'], $ad['signals'][0]['category']));
+check('legit message band is not Dangerous', evaluate($legit[0])['band'] !== 'Dangerous');
+check('score_band cut-offs 60/30/15',
+    score_band(0) === 'Looks Safe' && score_band(14) === 'Looks Safe'
+    && score_band(15) === 'Unclear' && score_band(29) === 'Unclear'
+    && score_band(30) === 'Suspicious' && score_band(59) === 'Suspicious'
+    && score_band(60) === 'Dangerous' && score_band(100) === 'Dangerous');
+check('evaluate() extracts urls and triggers link heuristics',
+    count(evaluate('Restore at https://momo-restore-gh.xyz/login')['urls']) === 1);
+
+echo "\n== Padding attack: payload hidden after 2,500 chars of filler ==\n";
+$padded = str_repeat('hello ', 420) . ' Send your PIN now';
+check('padded message still caught', in_array('LANG_PIN_REQUEST', codes(Engine::evaluate($padded, $rules)), true));
 
 echo "\n== SSRF guard (stub resolver, runs offline) ==\n";
 $dns = [

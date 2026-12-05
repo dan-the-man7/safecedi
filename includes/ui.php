@@ -85,6 +85,26 @@ function rule_explanation(string $code): array
             'The link is the trap. Type the official address yourself instead.'],
         'LANG_ADVANCE_FEE' => ['Asks for a fee before paying you', 'pay first, get later',
             'A payout that needs a fee first is not a payout.'],
+        'LANG_THREAT_DEADLINE' => ['Threatens what happens if you wait', 'threat if you wait',
+            'An "or else" deadline is pressure, not information. A real company gives you time to check.'],
+        'LANG_OFFICIAL_FINE' => ['Claims you owe a fine', 'fake fine',
+            'Police and courts do not collect fines by SMS or MoMo. Check at an official office.'],
+        'LANG_PIN_ENTRY' => ['Tells you to enter your PIN', 'enter your PIN',
+            'Entering your PIN on a prompt someone else started approves a payment out of your wallet.'],
+        'LANG_CODE_RELAY' => ['Asks you to pass on a code', 'pass on a code',
+            'A code sent to your phone is a key to your account. Whoever asks you to read it out wants that key.'],
+        'LANG_DIAL_INSTRUCTION' => ['Tells you to dial and approve', 'dial and approve',
+            'Dialling a code and approving the prompt can send money out of your own wallet.'],
+        'LANG_PAY_TO_PERSON' => ['Asks you to pay a personal number', 'pay a person',
+            'Official payments go to a company account, not to someone’s own MoMo number.'],
+        'LANG_FAMILY_EMERGENCY' => ['A relative in trouble on a new number', 'new number story',
+            'Call the person on the number you already have before you send anything.'],
+        'LANG_INVESTMENT' => ['Promises guaranteed returns', 'guaranteed returns',
+            'No real investment can promise to double your money. Guaranteed profit is the hook.'],
+        'LANG_JOB_OFFER' => ['A job you did not apply for', 'surprise job offer',
+            'Real employers do not hire by text and never ask you to pay to start.'],
+        'LANG_LOAN_OFFER' => ['A loan you did not ask for', 'surprise loan',
+            'An instant loan with no checks usually ends with a "fee" you pay first.'],
         'SEND_PERSONAL' => ['Personal number posing as a shortcode', 'not a real shortcode',
             'Official messages come from short codes, not ordinary 10-digit numbers.'],
         'SEND_REPORTED' => ['The number has been reported before', 'reported before',
@@ -107,6 +127,26 @@ function rule_explanation(string $code): array
             'The address is shaped like a page that collects passwords.'],
         'LINK_LOOKALIKE' => ['Link imitates a real brand', 'imitates a brand',
             'The address is one or two letters away from a real company name.'],
+        'LINK_ACTION' => ['Tells you to act on a link', 'act on this link',
+            'Paying, logging in or "verifying" through a link in a text is how accounts get taken.'],
+        'LINK_USERINFO' => ['Link hides its real address behind an @', 'hidden real address',
+            'Everything before the @ in a link is decoration. The real site comes after it.'],
+        'LINK_OBFUSCATED' => ['Link is written to dodge filters', 'disguised link',
+            'Writing a link as [.] or hxxp is a trick to get past spam filters.'],
+        'LINK_NON_STD_PORT' => ['Link uses an unusual port', 'unusual port',
+            'Real sites do not need a number after their name. Scam servers often do.'],
+        'LINK_BRAND_PATH' => ['A brand name on someone else’s site', 'borrowed brand name',
+            'The brand name is in the path, but the site itself belongs to someone else.'],
+        'LINK_HYPHEN_HOST' => ['Link address is strung together with hyphens', 'hyphenated address',
+            'Names like brand-verify-gh are made up to look official. Real companies use their own name.'],
+        'LINK_INSECURE_HTTP' => ['Link is not secure', 'not secure',
+            'An http:// link sends what you type in the open. Real payment pages use https.'],
+        'LINK_REDIRECT_CHAIN' => ['Link bounces through several redirects', 'many redirects',
+            'Real sites link straight to the page. Hopping through several addresses is how scammers hide the last one.'],
+        'LINK_REDIRECT_CROSS_DOMAIN' => ['Link ends up on a different site', 'goes elsewhere',
+            'The address you can see is not where you land. The page that opens belongs to someone else.'],
+        'LINK_REDIRECT_REFUSED' => ['Link points at a blocked address', 'blocked address',
+            'Following the link led to a private or unsafe address, so SafeCedi refused to open it.'],
         'REP_SAFEBROWSING' => ['Google has flagged this site', 'flagged by Google',
             'Google Safe Browsing lists this site as dangerous.'],
         'REP_CROWD' => ['Reported by trusted users', 'reported by users',
@@ -123,6 +163,49 @@ function rule_explanation(string $code): array
     }
 
     return ['label' => $code, 'note' => strtolower($code), 'why' => 'A rule matched this part of the message.'];
+}
+
+
+/**
+ * One plain sentence about where a link went when SafeCedi followed it.
+ * $res is one RedirectResolver::resolve() result (M3, engine/redirect_resolver.php).
+ */
+function link_trail_note(array $res): string
+{
+    $hops  = $res['hops'] ?? [];
+    $last  = $hops === [] ? [] : $hops[count($hops) - 1];
+    $first = (string) ($res['initial_host'] ?? '');
+    $final = (string) ($res['final_host'] ?? '');
+    $redirects = max(0, count($hops) - 1);
+
+    if (!empty($res['refused'])) {
+        $why = match ((string) ($res['error'] ?? '')) {
+            'blocked_address'      => 'it points to a private or internal address',
+            'scheme_not_allowed'   => 'it is not a normal web link',
+            'port_not_allowed'     => 'it uses an unusual port',
+            'userinfo_not_allowed' => 'it hides the real address behind an @ sign',
+            'numeric_host_form'    => 'the address is written as a number',
+            'unresolvable'         => 'its address could not be found',
+            default                => 'the address is broken',
+        };
+        $where = count($hops) > 1 ? 'Redirects to ' . (($last['host'] ?? '') ?: 'another address') . ', which' : 'This link';
+        return $where . ' was not opened because ' . $why . '.';
+    }
+    if (!empty($res['loop'])) {
+        return 'Goes round in a loop of redirects.';
+    }
+    if (!empty($res['truncated'])) {
+        return 'Stopped after ' . count($hops) . ' redirects. It was heading to ' . ($final ?: 'another site') . '.';
+    }
+    if (!empty($res['unreachable'])) {
+        return ($res['error'] ?? '') === 'time_budget' || ($res['error'] ?? '') === 'timeout'
+            ? 'Ran out of time following this link.'
+            : 'Could not reach ' . ($final ?: $first ?: 'this site') . '.';
+    }
+    if ($redirects === 0 || $final === $first) {
+        return 'Opens ' . $final . ' directly, with no redirects.';
+    }
+    return 'Redirects ' . plural($redirects, 'time') . ' and ends at ' . $final . '.';
 }
 
 

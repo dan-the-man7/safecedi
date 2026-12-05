@@ -102,6 +102,8 @@
     /* Type */
     --font-head: 'Monda', 'Trebuchet MS', sans-serif;
     --font-body: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    /* Nav only: a variable font, so each letter's weight can glide. */
+    --font-nav: 'Outfit', 'Poppins', 'Segoe UI', system-ui, sans-serif;
     --font-hand: 'Caveat', 'Comic Sans MS', cursive;
 
     --text-xs: 0.8125rem;
@@ -510,6 +512,51 @@ form.card,
 
 .site-nav a[aria-current="page"] {
     color: var(--color-accent-text);
+}
+
+/* Variable-font hover (after the 21st.dev "Variable Font Hover Nav"): on
+   hover each letter thickens from thin to bold, starting at the middle of
+   the word and spreading outwards. main.js splits the label into letters
+   and gives each one --d, its distance from the middle. The link is held
+   at its bold width, so the menu never shifts while a word thickens. */
+.site-nav > a:not(.nav-cta),
+.site-nav .link-button {
+    font-family: var(--font-nav);
+    font-size: var(--text-base);
+    letter-spacing: 0.01em;
+}
+
+.vf {
+    display: inline-block;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.vf__ch {
+    font-weight: 300;
+    transition: font-weight 480ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--d, 0) * 45ms);
+}
+
+.site-nav a[aria-current="page"] .vf__ch {
+    font-weight: 500;
+}
+
+.site-nav a:hover .vf__ch,
+.site-nav a:focus-visible .vf__ch,
+.site-nav .link-button:hover .vf__ch,
+.site-nav .link-button:focus-visible .vf__ch,
+.vf.is-measuring .vf__ch {
+    font-weight: 750;
+}
+
+.vf.is-measuring .vf__ch {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vf__ch {
+        transition: none;
+    }
 }
 
 /* The one header action: a white pill with a chevron, as on the owner's
@@ -1133,12 +1180,24 @@ form.card.scanner {
     position: relative;
     width: min(100%, 30rem, 64vh);
     aspect-ratio: 2 / 3;
-    mask-image: linear-gradient(to bottom, var(--color-paper) 78%, transparent);
+    /* The wrist runs off the bottom and right of the photo. Two fades,
+       kept only where both are solid, melt those edges into the black
+       page so the hand has no cut-off line. */
+    -webkit-mask-image:
+        linear-gradient(to bottom, #000 58%, transparent 96%),
+        linear-gradient(to right, #000 70%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to bottom, #000 58%, transparent 96%),
+        linear-gradient(to right, #000 70%, transparent 99%);
+    mask-composite: intersect;
 }
 
-/* The ten shots sit on top of one another; only the lit one shows. As one
-   fades in, it settles from a touch larger, so the screen seems to refresh
-   rather than the whole picture swapping. */
+/* The ten shots sit on top of one another and differ only in the message
+   on screen. The new shot fades in ON TOP of the one it replaces, which
+   stays fully visible underneath until it is covered (.is-prev). Nothing
+   ever fades out, so the hand and phone never dim between messages: only
+   the text on the screen changes. */
 .tricks__shot {
     position: absolute;
     inset: 0;
@@ -1146,13 +1205,29 @@ form.card.scanner {
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    scale: 1.015;
-    transition: opacity 520ms var(--ease-out), scale 720ms var(--ease-out);
+    z-index: 0;
+}
+
+.tricks__shot.is-prev {
+    opacity: 1;
+    z-index: 1;
 }
 
 .tricks__shot.is-active {
     opacity: 1;
-    scale: 1;
+    z-index: 2;
+    animation: shot-in 460ms var(--ease-out) both;
+}
+
+@keyframes shot-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tricks__shot.is-active {
+        animation: none;
+    }
 }
 
 @media (max-width: 47.99rem) {
@@ -1235,7 +1310,6 @@ form.card.scanner {
     position: sticky;
     top: 5.5rem;
     text-align: center;
-    border-top: 3px solid var(--band);
 }
 
 .verdict--safe       { --band: var(--color-safe); }
@@ -1501,7 +1575,6 @@ form.card.scanner {
 .why.is-linked,
 .why:hover {
     background: var(--tone-soft);
-    border-color: var(--tone);
 }
 
 .why__head {
@@ -1551,6 +1624,62 @@ form.card.scanner {
     margin-top: var(--space-6);
 }
 
+
+/* Where the links go: one card per followed link, hops in order. */
+.trails {
+    list-style: none;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+}
+
+.trail {
+    border: 1px solid var(--color-glass-edge);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+}
+
+.trail__link {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.trail__hops {
+    margin: 0 0 var(--space-2);
+    padding-left: var(--space-6);
+    font-size: var(--text-sm);
+}
+
+.trail__hop {
+    margin: 0 0 var(--space-1);
+}
+
+.trail__host {
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+}
+
+.trail__status {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    margin-left: var(--space-2);
+}
+
+.trail__hop.is-refused .trail__status {
+    background: var(--color-dangerous);
+    color: var(--color-dangerous-ink);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-2);
+}
+
+.trail__note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+}
 
 /* --- Scam wall ----------------------------------------------------------- */
 
@@ -1720,6 +1849,54 @@ form.card.scanner {
 }
 
 
+/* --- Report form and moderation queue ------------------------------------ */
+
+.report-form > div + div {
+    margin-top: var(--space-4);
+}
+
+.report-form .primary {
+    margin-top: var(--space-5);
+}
+
+.queue-list {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+}
+
+.queue-item h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+}
+
+.queue-meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-3);
+}
+
+.queue-note {
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--color-rule-strong);
+    color: var(--color-ink);
+}
+
+.queue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 0;
+}
+
+.queue-actions button {
+    flex: 1 1 8rem;
+    width: auto;
+    margin: 0;
+}
+
 /* --- Rule health dashboard ----------------------------------------------- */
 
 .stat-row {
@@ -1759,7 +1936,6 @@ form.card.scanner {
 
 .stat--lead {
     --glass-tint: var(--color-accent-soft);
-    border-color: var(--color-accent);
 }
 
 .dash-grid {

@@ -12,6 +12,52 @@ $(function () {
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
+    /* --- Nav: letters thicken from the middle outwards on hover ---------- */
+
+    // Each label becomes one span per letter, numbered by distance from the
+    // middle of the word, so the CSS transition can start in the centre and
+    // spread out. Screen readers get the plain label from .sr-only.
+    var $vfLinks = $('.site-nav > a').not('.nav-cta').add('.site-nav .link-button');
+    $vfLinks.each(function () {
+        var $el = $(this);
+        var label = $.trim($el.text());
+        if (label === '') { return; }
+        var chars = Array.from ? Array.from(label) : label.split('');
+        var mid = (chars.length - 1) / 2;
+        var $word = $('<span class="vf" aria-hidden="true"></span>');
+        $.each(chars, function (i, ch) {
+            var $ch = $('<span class="vf__ch"></span>')
+                .text(ch === ' ' ? '\u00a0' : ch)
+                .appendTo($word);
+            $ch[0].style.setProperty('--d', Math.round(Math.abs(i - mid)));
+        });
+        $el.empty().append($('<span class="sr-only"></span>').text(label), $word);
+    });
+
+    // Hold each word at its bold width so nothing beside it moves. The bold
+    // width is measured on a hidden copy, so the visible word never flickers
+    // (phones fire resize as the address bar slides, so this runs often).
+    function sizeNavWords() {
+        $('.vf').not('.is-measuring').each(function () {
+            var $copy = $(this).clone().addClass('is-measuring')
+                .css({ position: 'absolute', visibility: 'hidden', width: 'auto' })
+                .insertAfter(this);
+            $(this).css('width', Math.ceil($copy[0].getBoundingClientRect().width) + 'px');
+            $copy.remove();
+        });
+    }
+    if ($('.vf').length) {
+        var navWidth = window.innerWidth;
+        sizeNavWords();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(sizeNavWords);
+        }
+        $(window).on('resize', function () {
+            if (window.innerWidth !== navWidth) { navWidth = window.innerWidth; sizeNavWords(); }
+        });
+    }
+
+
     /* --- Headlines that write themselves in out of a blur ----------------- */
 
     // Split each .js-blur-in heading into words, keeping any inner spans (the
@@ -257,8 +303,15 @@ $(function () {
             current = best;
             $items.not(best).removeClass('is-active');
             $(best).addClass('is-active');
-            $shots.removeClass('is-active')
-                .filter('[data-shot="' + $(best).data('shot') + '"]').addClass('is-active');
+            // The shot on show now stays underneath (is-prev) while the new
+            // one fades in over it, so the picture never dips to black.
+            var $next = $shots.filter('[data-shot="' + $(best).data('shot') + '"]');
+            var $now = $shots.filter('.is-active').not($next);
+            $shots.not($now).removeClass('is-prev');
+            $now.removeClass('is-active').addClass('is-prev');
+            $next.removeClass('is-prev is-active');
+            void $next[0].offsetWidth;   // restart the fade-in
+            $next.addClass('is-active');
         });
     });
 

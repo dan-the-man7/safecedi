@@ -36,7 +36,10 @@ $enginePath = APP_ROOT . '/engine/evaluate.php';
 if (is_file($enginePath)) {
     require_once $enginePath;
 }
-$result = function_exists('evaluate') ? evaluate($text) : null;
+// evaluate_with_links() also follows each link through M3's guarded
+// redirect resolver (engine/redirect_resolver.php) to where it really ends up.
+$result = function_exists('evaluate_with_links') ? evaluate_with_links($text)
+        : (function_exists('evaluate') ? evaluate($text) : null);
 $viewer = current_user();
 
 // Save the check: submission, verdict and every signal, in one transaction
@@ -53,7 +56,7 @@ if ($result !== null) {
         save_check(
             $text,
             $result,
-            [],                                   // URLs: M3's link extractor plugs in here (Phase 03)
+            $result['urls'] ?? [],                // links, each with its redirect chain
             $viewer !== null ? (int) $viewer['id'] : null,
             null,                                 // sender number: no form field yet
             client_ip_hash()
@@ -138,6 +141,28 @@ require APP_ROOT . '/templates/header.php';
       <?php else: ?>
         <p class="hint">No rule matched anything in this message.</p>
       <?php endif; ?>
+
+      <?php $followed = array_values(array_filter($result['urls'] ?? [], static fn($u) => isset($u['resolution']))); ?>
+      <?php if ($followed): ?>
+        <h2 class="evidence__why-title">Where the links go</h2>
+        <ul class="trails">
+          <?php foreach ($followed as $link): $res = $link['resolution']; ?>
+            <li class="trail">
+              <p class="trail__link"><?= e((string) $link['raw']) ?></p>
+              <ol class="trail__hops">
+                <?php foreach ($res['hops'] as $hop): ?>
+                  <li class="trail__hop<?= !empty($hop['refused']) ? ' is-refused' : '' ?>">
+                    <span class="trail__host"><?= e((string) $hop['host']) ?></span>
+                    <span class="trail__status"><?= !empty($hop['refused']) ? 'not opened' : e((string) ($hop['status_code'] ?? 'no answer')) ?></span>
+                  </li>
+                <?php endforeach; ?>
+              </ol>
+              <p class="trail__note"><?= e(link_trail_note($res)) ?></p>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+        <p class="hint">SafeCedi follows the first <?= LINK_FOLLOW_MAX ?> links in a message, at most <?= \SafeCedi\SsrfGuard::MAX_HOPS ?> addresses each. It checks every address before visiting it and never downloads the page itself.</p>
+      <?php endif; ?>
     </section>
 
   </div>
@@ -145,6 +170,7 @@ require APP_ROOT . '/templates/header.php';
 
 <div class="result__after">
   <a class="button-secondary" href="index.php">Check another message</a>
+  <a class="button-secondary" href="report.php">Report the number or link</a>
   <p class="hint">Checked as <?= $viewer ? e($viewer['display_name']) : 'an anonymous visitor' ?>.</p>
 </div>
 <?php require APP_ROOT . '/templates/footer.php'; ?>

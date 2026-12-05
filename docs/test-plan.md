@@ -31,14 +31,14 @@ Some scenarios are already automated:
 | TC05 | Submit a message with a suspicious shortened URL | The shortener is flagged as a link signal | Paste on `index.php` | BLOCKED until link rules (M3) |
 | TC06 | Submit an empty message | Rejected with "Paste a message to check." | Remove `required` in dev tools, or use curl | |
 | TC07 | Submit a message over 5,000 characters | Rejected as too long | Remove `maxlength` in dev tools, or use curl | |
-| TC08 | A URL with an unsupported scheme, such as `file://` | Refused, not fetched | Engine tests; live once the resolver exists | |
+| TC08 | A URL with an unsupported scheme, such as `file://` | Refused, not fetched | Engine tests; `tests/redirect_resolver_tests.php` (a redirect to `file://` or `gopher://` is refused) | Automated (resolver tests) |
 | TC09 | A malformed URL | Treated as invalid, not fetched | Engine tests | |
 | TC10 | A message containing HTML or JavaScript | Shown as text; the script never runs | Paste `<script>alert(1)</script>` | Automated (smoke test) |
 | TC11 | SQL syntax in a form, e.g. `' OR 1=1 --` as the login email | Treated as data; normal error message; no SQL error | Login form | |
 | TC12 | A form posted without a CSRF token | 403, nothing written | curl | Automated (smoke test) |
 | TC13 | A form posted with a wrong CSRF token | 403, nothing written | curl with `csrf_token=wrong` | |
 | TC14 | A reporter account opens a moderator page | 403, and the attempt is logged | Sign in as a reporter, go to `/moderate.php` | Automated (smoke test) |
-| TC15 | A message with a link to an internal address (`http://127.0.0.1/`, `http://169.254.169.254/`) | The SSRF guard refuses it and the refusal is logged | Live, once the resolver exists | BLOCKED until resolver (Phase 03) |
+| TC15 | A message with a link to an internal address (`http://127.0.0.1/`, `http://169.254.169.254/`) | The SSRF guard refuses it and the refusal is logged | Paste `Verify at http://127.0.0.1/admin` on the check page: "Where the links go" says it was not opened, `url_resolutions` has a refused row, and `storage/logs/app.log` has `ssrf_refused` | Automated (resolver tests) and checked live |
 
 ## False-positive candidates
 
