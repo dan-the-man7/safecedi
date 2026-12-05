@@ -58,6 +58,26 @@ $(function () {
     }
 
 
+    /* --- "Was this result right?" without leaving the result page -------- */
+
+    // The form also works without JavaScript (feedback.php redirects home
+    // with a message). With it, the answer is sent in the background and the
+    // form is replaced by the reply, so the evidence stays on screen.
+    $('.js-feedback').on('click', 'button[name="was_wrong"]', function (event) {
+        event.preventDefault();
+        var $form = $(event.delegateTarget);
+        var data = $form.serializeArray();
+        data.push({ name: 'was_wrong', value: $(this).val() });
+        $form.find('button').prop('disabled', true);
+        $.ajax({ url: $form.attr('action'), method: 'POST', data: $.param(data), dataType: 'json' })
+            .always(function (reply, status, xhr) {
+                var body = reply && reply.message ? reply : (xhr && xhr.responseJSON) || reply.responseJSON || {};
+                var text = body.message || 'That did not save. Try again in a minute.';
+                $form.empty().append($('<p class="feedback__thanks" role="status"></p>').text(text));
+            });
+    });
+
+
     /* --- Headlines that write themselves in out of a blur ----------------- */
 
     // Split each .js-blur-in heading into words, keeping any inner spans (the

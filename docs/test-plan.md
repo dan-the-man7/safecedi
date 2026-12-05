@@ -28,7 +28,7 @@ Some scenarios are already automated:
 | TC02 | Submit a legitimate bank transaction notification | Not classified as Dangerous | Paste on `index.php` | |
 | TC03 | Submit a message asking for a mobile-money PIN | PIN request listed as a signal, with the matched words | Paste on `index.php` | |
 | TC04 | Submit a message saying a SIM will be blocked unless the user acts now | Urgency and SIM-block / authority signals fire | Paste on `index.php` | |
-| TC05 | Submit a message with a suspicious shortened URL | The shortener is flagged as a link signal | Paste on `index.php` | BLOCKED until link rules (M3) |
+| TC05 | Submit a message with a suspicious shortened URL | The shortener is flagged as a link signal | Paste `Your parcel is waiting. Track it here: https://bit.ly/3xYz` on `index.php`: `LINK_SHORTENER` and `LINK_ACTION` are listed (Unclear 29 before the link is followed) | Automated (`link_rules_tests.php`); checked locally 5 Dec |
 | TC06 | Submit an empty message | Rejected with "Paste a message to check." | Remove `required` in dev tools, or use curl | |
 | TC07 | Submit a message over 5,000 characters | Rejected as too long | Remove `maxlength` in dev tools, or use curl | |
 | TC08 | A URL with an unsupported scheme, such as `file://` | Refused, not fetched | Engine tests; `tests/redirect_resolver_tests.php` (a redirect to `file://` or `gopher://` is refused) | Automated (resolver tests) |
@@ -48,7 +48,7 @@ Legitimate messages that look a bit like scams. These test whether SafeCedi can 
 |---|---|---|---|
 | FP01 | A real bank message containing "Your account requires verification." | Not Dangerous | |
 | FP02 | A real telco message saying SIM registration needs updating | Not Dangerous; the evidence shows why it was scored | |
-| FP03 | A real delivery notification with a shortened tracking link | The link is checked, not automatically treated as malicious | BLOCKED until link rules |
+| FP03 | A real delivery notification with a shortened tracking link | The link is checked, not automatically treated as malicious | `DHL: your parcel ships today. Track: https://bit.ly/dhl-track` scores Looks Safe 14 (`LINK_SHORTENER` only) before the link is followed; checked locally 5 Dec |
 | FP04 | A real MoMo notification with an amount and reference number | Not flagged as fraud | |
 | FP05 | A real promotional message announcing a reward or offer | Not Dangerous without other evidence | |
 

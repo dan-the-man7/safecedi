@@ -325,6 +325,66 @@ function pending_report_count(): int
 
 
 /**
+ * The verdict a submission received (the newest, if it was re-scored).
+ */
+function verdict_id_for_submission(int $submissionId): ?int
+{
+    $id = db_value(
+        'SELECT id FROM verdicts WHERE submission_id = ? ORDER BY id DESC LIMIT 1',
+        [$submissionId]
+    );
+    return $id === null || $id === false ? null : (int) $id;
+}
+
+
+/**
+ * "Was this right?" from the result page. was_wrong = 1 is what the
+ * rule-health dashboard counts against every rule that fired on the verdict.
+ */
+function add_feedback(int $verdictId, bool $wasWrong, ?string $comment = null, ?int $userId = null): int
+{
+    db_run(
+        'INSERT INTO feedback (verdict_id, user_id, was_wrong, comment) VALUES (?, ?, ?, ?)',
+        [$verdictId, $userId, $wasWrong ? 1 : 0, $comment]
+    );
+    return (int) db_insert_id();
+}
+
+
+/**
+ * A signed-in person's own reports, newest first, for their account page.
+ */
+function reports_by_user(int $userId, int $limit = 20): array
+{
+    $limit = max(1, min(100, $limit));
+    return db_all(
+        "SELECT id, report_type, reported_value, note, status, created_at
+           FROM reports
+          WHERE user_id = ?
+          ORDER BY created_at DESC, id DESC
+          LIMIT $limit",
+        [$userId]
+    );
+}
+
+
+/**
+ * How many verdicts a signed-in person has said were right or wrong.
+ *
+ * @return array{right:int,wrong:int}
+ */
+function feedback_counts_by_user(int $userId): array
+{
+    $row = db_one(
+        'SELECT SUM(was_wrong = 0) AS right_count, SUM(was_wrong = 1) AS wrong_count
+           FROM feedback WHERE user_id = ?',
+        [$userId]
+    ) ?? [];
+    return ['right' => (int) ($row['right_count'] ?? 0), 'wrong' => (int) ($row['wrong_count'] ?? 0)];
+}
+
+
+/**
  * A reporter's trust score, derived from corroboration.
  *
  * Not stored and recalculated on the fly, so it cannot go stale after a
