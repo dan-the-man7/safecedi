@@ -53,7 +53,7 @@ php bin/create-user.php --email=reporter@safecedi.test --name="Test Reporter" --
 php bin/create-user.php --email=moderator@safecedi.test --name="Test Moderator" --role=moderator
 ```
 
-The script asks for the password without echoing it. The repository is public, so the passwords for the live site's test accounts are given with the submission, not here.
+The script asks for the password without echoing it. The passwords for the live site's test accounts are in [test-accounts.txt](test-accounts.txt). They exist only for marking and will be removed afterwards.
 
 | Role | Email | Can |
 |---|---|---|
