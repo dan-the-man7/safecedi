@@ -1635,12 +1635,6 @@ form.card.scanner {
 .why__quote {
     font-size: var(--text-sm);
     color: var(--color-ink);
-    margin: 0 0 var(--space-1);
-}
-
-.why__code {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
     margin: 0;
 }
 
