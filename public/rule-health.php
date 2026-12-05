@@ -184,7 +184,7 @@ require APP_ROOT . '/templates/header.php';
           <tr class="<?= (int) $rule['active'] === 1 ? '' : 'is-inactive' ?>">
             <td>
               <span class="rule-name"><?= e(rule_explanation($rule['rule_code'])['label']) ?></span>
-              <code class="rule-code"><?= e($rule['rule_code']) ?></code><span class="rule-code-note"><?= (int) $rule['active'] === 1 ? '' : ' (switched off)' ?></span>
+              <?php if ((int) $rule['active'] !== 1): ?><span class="rule-code-note"> (switched off)</span><?php endif; ?>
             </td>
             <td data-label="Family"><span class="family"><?= e($rule['family']) ?></span></td>
             <td class="num" data-label="Weight"><?= e($weight($rule['weight'])) ?></td>
