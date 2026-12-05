@@ -158,6 +158,9 @@ require APP_ROOT . '/templates/header.php';
                 <?php endforeach; ?>
               </ol>
               <p class="trail__note"><?= e(link_trail_note($res)) ?></p>
+              <?php if (isset($link['reputation'])): ?>
+                <p class="trail__note<?= !empty($link['reputation']['flagged']) ? ' trail__note--flagged' : '' ?>"><?= e(safe_browsing_note($link['reputation'])) ?></p>
+              <?php endif; ?>
             </li>
           <?php endforeach; ?>
         </ul>

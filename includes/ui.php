@@ -210,6 +210,21 @@ function link_trail_note(array $res): string
 
 
 /**
+ * One plain sentence about what Google Safe Browsing said about a link's
+ * final site. $rep is one Reputation::checkHost() result (M3).
+ */
+function safe_browsing_note(array $rep): string
+{
+    $host = (string) ($rep['host'] ?? 'this site');
+    return match ((string) ($rep['status'] ?? '')) {
+        'flagged' => 'Google Safe Browsing lists ' . $host . ' as dangerous.',
+        'clean'   => 'Google Safe Browsing has no warning for ' . $host . '. That does not make it safe: new scam sites are not listed yet.',
+        default   => 'Google Safe Browsing could not be checked just now, so this link was scored on SafeCedi\'s own rules.',
+    };
+}
+
+
+/**
  * Strength of one signal, used only for its highlight colour.
  * The cut-offs follow the rule weights: 30 and up is a strong signal.
  */

@@ -1681,6 +1681,15 @@ form.card.scanner {
     color: var(--color-ink-2);
 }
 
+.trail__note + .trail__note {
+    margin-top: var(--space-2);
+}
+
+.trail__note--flagged {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
 /* --- Scam wall ----------------------------------------------------------- */
 
 .wall-filters {
