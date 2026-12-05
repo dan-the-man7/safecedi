@@ -1,0 +1,21 @@
+SafeCedi test accounts
+======================
+
+Live site: https://safecedi.southafricanorth.cloudapp.azure.com
+Sign in:   https://safecedi.southafricanorth.cloudapp.azure.com/login.php
+
+No account is needed to check a message, or to see the scam wall and rule health.
+
+Reporter
+  Email:     reporter@safecedi.test
+  Password:  1234567890
+  Can:       report a scam number or website, answer "Was this result right?",
+             see their own reports on the Account page.
+
+Moderator
+  Email:     moderator@safecedi.test
+  Password:  0987654321
+  Can:       everything a reporter can, plus the moderation queue
+             (Moderate in the menu, /moderate.php) to approve or reject reports.
+
+These accounts exist only for marking and will be removed afterwards.
